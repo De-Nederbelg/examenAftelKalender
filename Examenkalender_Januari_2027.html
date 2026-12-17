@@ -156,16 +156,260 @@
     body[data-print-only="overview"] .overview-sheet { break-before: auto; page-break-before: auto; }
   }
 </style>
+<style id="editorStyles">
+/* Bediening op het scherm; de twee oorspronkelijke afdrukontwerpen blijven behouden. */
+@media screen {
+  .editor-panel {
+    max-width: 1180px; margin: 20px auto 0; padding: 20px;
+    background: #fff; border: 1px solid #d6dde0; border-radius: 12px;
+    box-shadow: 0 3px 18px rgba(23,47,61,.05);
+    color: var(--ink);
+  }
+  .editor-panel h2, .editor-dialog h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.4px; }
+  .editor-panel h3, .editor-dialog h3 { margin: 0; font-size: 15px; line-height: 1.3; }
+  .editor-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+  .editor-muted { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .editor-heading .editor-muted { margin-top: 5px; }
+  .editor-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); gap: 14px; }
+  .settings-card { background: #fafbfb; border: 1px solid #d9e0e3; border-radius: 9px; padding: 15px; min-width: 0; }
+  .settings-card > h3 { margin-bottom: 12px; }
+  .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 12px; }
+  .form-grid.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .span-two { grid-column: span 2; }
+  .field { display: flex; flex-direction: column; min-width: 0; gap: 5px; color: var(--ink); font-size: 12px; font-weight: 700; }
+  .field-inline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .field-inline input { flex: 1 1 0; min-width: 0; }
+  .feed-field { margin-top: 5px; }
+  .editor-panel input:not([type=checkbox],[type=file]), .editor-panel select, .editor-panel textarea,
+  .editor-dialog input:not([type=checkbox]), .editor-dialog select, .editor-dialog textarea {
+    font: 14px Arial, "Helvetica Neue", sans-serif; color: var(--ink); width: 100%; min-width: 0;
+    background: white; border: 1px solid #c9d2d7; border-radius: 6px; padding: 8px 9px;
+  }
+  .editor-panel input:disabled { background: #edf1f2; color: var(--muted); cursor: not-allowed; }
+  .editor-panel input:focus, .editor-panel select:focus, .editor-dialog input:focus, .editor-dialog textarea:focus, .editor-dialog select:focus { outline: 2px solid #8fc4bc; outline-offset: 1px; border-color: var(--accent); }
+  .editor-panel button,.editor-dialog button,.file-button { font-size: 12px; line-height: 1.25; padding: 8px 11px; white-space: nowrap; }
+  .editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  button.quiet-button { background: transparent; color: var(--accent-dark); border-color: #c9d7d4; }
+  button.quiet-button:hover { background: #eaf5f2; }
+  .check-line { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--ink); line-height: 1.4; margin-top: 10px; cursor: pointer; }
+  .check-line input { flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--accent); width: 15px; height: 15px; }
+  .meta-fields { margin-top: 12px; }
+  .editor-hint { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 8px; }
+  .editor-hint a { color: var(--accent-dark); font-weight: 700; }
+  .import-actions { margin-top: 9px; }
+  .file-button { display: inline-flex; cursor: pointer; border: 1px solid #c6cfd3; border-radius: 7px; background: #fff; color: var(--ink); font-weight: 700; }
+  .file-button:hover { background: #eaf5f2; }
+  .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+  .file-button:focus, .file-button:focus-within { outline: 2px solid var(--accent); }
+  .feed-status { font-size: 12px; line-height: 1.45; color: var(--accent-dark); margin-top: 7px; font-weight: 600; }
+  .feed-status:empty { display: none; }
+  .feed-status.error, .editor-error { color: #a32d2d; }
+  .list-card { margin-top: 14px; background: #fff; }
+  .list-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .list-header .editor-muted { display: block; margin-top: 3px; }
+  .exam-editor-list { margin-top: 10px; }
+  .editor-exam-row { display: grid; grid-template-columns: 90px minmax(0,1fr) minmax(120px,auto) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #e4e9eb; }
+  .editor-exam-date { font-size: 13px; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+  .editor-exam-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+  .editor-tag { border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700; color: var(--accent-dark); background: var(--accent-tint); }
+  .editor-tag.outside { color: #80551c; background: #fff3da; }
+  .editor-exam-time { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .editor-exam-buttons { display: flex; align-items: center; gap: 6px; }
+  .editor-exam-buttons button { padding: 6px 9px; }
+  button.delete-button { color: #a23434; border-color: #e1c4c4; }
+  button.delete-button:hover { background: #fff1f1; }
+  .empty-editor { color: var(--muted); font-size: 13px; line-height: 1.5; padding: 14px 0 4px; }
+  .editor-dialog {
+    padding: 0; border: 1px solid #cbd6da; width: min(790px,calc(100vw - 24px)); max-height: 90vh;
+    background: #fff; color: var(--ink); border-radius: 12px; box-shadow: 0 18px 70px rgba(15,35,47,.23);
+    overflow: auto;
+  }
+  .editor-dialog::backdrop { background: rgba(16,35,46,.52); }
+  .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid #dce4e6; }
+  .dialog-heading p { margin-top: 4px; }
+  .editor-dialog .close-button { font-size: 22px; line-height: 1; padding: 4px 8px; font-weight: 400; }
+  .dialog-body { padding: 15px 20px 18px; }
+  .dialog-section { margin: 14px 0; padding: 12px; background: #f6f8f8; border: 1px solid #dce4e6; border-radius: 8px; }
+  .moment-editor-row { display: grid; grid-template-columns: minmax(84px,.8fr) minmax(84px,.8fr) minmax(0,1.7fr) auto; align-items: end; gap: 9px; padding-top: 10px; }
+  .moment-editor-row .moment-remove { padding: 8px; font-size: 14px; }
+  .moment-all-day { grid-column: span 4; margin-top: -1px; }
+  .moment-editor-row input:disabled { opacity: .6; background: #edf1f2; }
+  .editor-error { font-size: 12px; margin-top: 8px; min-height: 0; }
+  .editor-error:empty { margin-top: 0; }
+  .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #dce4e6; }
+  .selection-toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 10px; }
+  .selection-toolbar input { flex: 1 1 180px; }
+  .import-list { max-height: 44vh; overflow-y: auto; border: 1px solid #dae2e5; border-radius: 7px; }
+  .import-item { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; align-items: flex-start; padding: 10px 12px; border-bottom: 1px solid #e3e8ea; cursor: pointer; }
+  .import-item:last-child { border-bottom: 0; }
+  .import-item:hover { background: #f5faf9; }
+  .import-item input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; }
+  .import-item strong { font-size: 13px; color: var(--ink); display: inline; font-weight: 700; overflow-wrap: anywhere; }
+  .import-item p { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 3px; overflow-wrap: anywhere; }
+  .import-notice { color: #7d5314; background: #fff4dc; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
+  .import-replace { margin-top: 12px; }
+  .toolbar-actions .toggle-settings { color: var(--accent-dark); }
+  .paper-frame { padding-top: 20px; }
+  @media (max-width: 1220px) { .editor-panel { margin: 14px 12px 0; } }
+  @media (max-width: 850px) {
+    .editor-grid { grid-template-columns: 1fr; }
+    .editor-panel { padding: 12px; }
+    .editor-exam-row { grid-template-columns: 73px minmax(0,1fr) auto; gap: 8px; }
+    .editor-exam-time { grid-column: 2; grid-row: 2; }
+    .editor-exam-buttons { grid-column: 3; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 560px) {
+    .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+    .span-two { grid-column: span 1; }
+    .moment-editor-row { grid-template-columns: 1fr 1fr; }
+    .moment-editor-row .moment-detail { grid-column: 1 / span 1; }
+    .moment-editor-row .moment-remove { justify-self: end; }
+    .moment-all-day { grid-column: 1 / span 2; }
+    .dialog-heading, .dialog-body, .dialog-footer { padding-inline: 12px; }
+    .editor-exam-row { grid-template-columns: 73px minmax(0,1fr); }
+    .editor-exam-buttons { grid-column: 2; grid-row: auto; }
+    .editor-exam-time { grid-column: 2; grid-row: auto; }
+  }
+}
+/* Alleen aanvullende regels voor roosters die meer vakken of langere namen hebben. */
+.day .target.long-target { max-width: 14mm; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; font-size: 8.6pt; line-height: 1.08; }
+.day .exam-in-day .long-code { font-size: 13pt; overflow-wrap: anywhere; }
+.calendar-times.compact-times { font-size: 7.5pt; gap: .3mm 1mm; }
+.multi-exams { display: flex; flex-direction: column; gap: .85mm; color: var(--accent-dark); font-size: 8.5pt; line-height: 1.13; }
+.multi-exam-line { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1mm; align-items: baseline; }
+.multi-exam-line b { overflow-wrap: anywhere; min-width: 0; }
+.multi-exam-line span { white-space: nowrap; font-size: 7.1pt; font-weight: 600; }
+.multi-exams .more-exams { font-size: 7.4pt; font-weight: 700; }
+.exam-detail .wrap-dynamic { overflow-wrap: anywhere; }
+.write-field .filled-field { overflow-wrap: anywhere; white-space: normal; height: auto; min-height: 3.35mm; font-weight: 700; color: var(--ink); }
+.exam-date-block .course-code { max-width: 100%; overflow-wrap: anywhere; }
+.overview-meta .wrap-meta { white-space: normal; max-width: 63mm; }
+.empty-overview { color: var(--muted); font-size: 12pt; margin-top: 8mm; }
+@media print {
+  .screen-only { display: none !important; }
+  .calendar-sheet + .calendar-sheet { break-before: page; page-break-before: always; }
+  body[data-print-only="overview"] .overview-sheet + .overview-sheet { break-before: page; page-break-before: always; }
+}
+
+</style>
 </head>
 <body>
 <header class="toolbar" aria-label="Afdrukinstellingen">
   <div class="toolbar-title">Examenkalender <small>A4 · afdrukken op 100% zonder kop- en voetteksten</small></div>
   <div class="toolbar-actions">
+    <button type="button" class="toggle-settings" id="toggleSettings" aria-controls="settingsPanel" aria-expanded="true">Instellingen verbergen</button>
     <button type="button" data-print="calendar">Aftelkalender afdrukken</button>
     <button type="button" data-print="overview">Examenoverzicht afdrukken</button>
     <button type="button" class="primary" data-print="all">Beide afdrukken</button>
   </div>
 </header>
+<section class="editor-panel screen-only" id="settingsPanel" aria-label="Kalender instellen">
+  <div class="editor-heading">
+    <div><h2>Mijn examenrooster</h2><p id="rosterSummary" class="editor-muted" aria-live="polite"></p></div>
+    <div class="editor-actions">
+      <button type="button" class="quiet-button" id="resetDemo">Voorbeeldrooster</button>
+      <button type="button" id="clearSchedule">Leeg beginnen</button>
+    </div>
+  </div>
+
+  <div class="editor-grid">
+    <article class="settings-card">
+      <h3>Periode</h3>
+      <div class="form-grid">
+        <label class="field"><span>Startdatum</span><div class="field-inline"><input type="date" id="startDate" required><button type="button" id="todayStart" class="quiet-button">Vandaag</button></div></label>
+        <label class="field"><span>Einddatum</span><input type="date" id="endDate" required></label>
+      </div>
+      <label class="check-line"><input type="checkbox" id="autoEnd" checked> Automatisch eindigen op het laatste examen</label>
+      <div class="form-grid meta-fields">
+        <label class="field"><span>Campus / locatie (optioneel)</span><input id="campusLabel" maxlength="100" placeholder="Campus Schoonmeersen"></label>
+        <label class="field"><span>Tijdzone bij import</span><select id="timeZone"></select></label>
+      </div>
+      <p class="editor-hint" id="periodHint"></p>
+    </article>
+
+    <article class="settings-card">
+      <h3>Importeer je iCal-abonnement</h3>
+      <form id="icalForm">
+        <label class="field" for="icalUrl"><span>iCal-link van TimeEdit of een andere agenda</span></label>
+        <div class="field-inline feed-field">
+          <input type="text" inputmode="url" autocomplete="off" spellcheck="false" id="icalUrl" placeholder="https://…/agenda.ics of webcal://…" aria-label="iCal-abonnementslink">
+          <button type="submit" class="primary" id="fetchCalendar">Ophalen</button>
+        </div>
+      </form>
+      <div class="editor-actions import-actions">
+        <label class="file-button" for="icalFile" tabindex="0" role="button">.ics-bestand importeren</label>
+        <input type="file" id="icalFile" accept=".ics,.ical,.ifb,text/calendar" class="file-input">
+        <button type="button" class="quiet-button" id="forgetLink">Link vergeten</button>
+      </div>
+      <label class="check-line"><input type="checkbox" id="rememberLink" checked> Abonnementslink op dit apparaat onthouden</label>
+      <p class="editor-hint">Je selecteert welke afspraken je importeert. Manueel toegevoegde examens blijven behouden bij een nieuwe import.</p>
+      <div class="feed-status" id="feedStatus" role="status" aria-live="polite"></div>
+      <p id="downloadFallback" class="editor-hint" hidden><a id="openFeed" target="_blank" rel="noopener noreferrer">Open de iCal-link en download het bestand</a>, en importeer het hierboven.</p>
+    </article>
+  </div>
+
+  <article class="settings-card list-card">
+    <div class="list-header">
+      <div><h3>Examens</h3><span class="editor-muted" id="storageStatus"></span></div>
+      <button type="button" class="primary" id="addExam">+ Examen toevoegen</button>
+    </div>
+    <div id="examEditorList" class="exam-editor-list"></div>
+  </article>
+</section>
+
+<dialog id="examDialog" class="editor-dialog screen-only" aria-labelledby="editDialogTitle">
+  <form id="examForm">
+    <div class="dialog-heading">
+      <div><h2 id="editDialogTitle">Examen toevoegen</h2><p class="editor-muted">Vul de beschikbare informatie in. Onbekende velden mogen leeg blijven.</p></div>
+      <button type="button" class="close-button" data-close-dialog="examDialog" aria-label="Sluiten">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-grid three">
+        <label class="field span-two"><span>Naam van het vak *</span><input id="examTitle" maxlength="180" required placeholder="Bijv. Computer Networks II"></label>
+        <label class="field"><span>Afkorting in kalender</span><input id="examCode" maxlength="12" placeholder="CN II"></label>
+        <label class="field"><span>Datum *</span><input type="date" id="examDate" required></label>
+        <label class="field span-two"><span>Examenvorm (optioneel)</span><input id="examKind" maxlength="150" placeholder="Bijv. Digitaal examen · laptop/pc"></label>
+      </div>
+      <div class="dialog-section">
+        <div class="list-header"><h3>Tijdsloten</h3><button type="button" class="quiet-button" id="addMoment">+ Tijdslot</button></div>
+        <div id="momentEditorList"></div>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>Lokalen</span><textarea rows="3" maxlength="2500" id="examRooms" placeholder="Gebouw, lokaal…"></textarea></label>
+        <label class="field"><span>Lectoren</span><textarea rows="3" maxlength="800" id="examLecturers" placeholder="Namen…"></textarea></label>
+        <label class="field"><span>Mijn toegewezen lokaal</span><input id="assignedRoom" maxlength="200" placeholder="Mag leeg blijven"></label>
+        <label class="field"><span>Mijn toegewezen tijdslot</span><input id="assignedSlot" maxlength="100" placeholder="Mag leeg blijven"></label>
+      </div>
+      <label class="check-line"><input type="checkbox" id="showSlot"> Invullijn voor mijn tijdslot afdrukken</label>
+      <p id="examFormError" class="editor-error" role="alert"></p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" data-close-dialog="examDialog">Annuleren</button>
+      <button type="submit" class="primary">Opslaan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="importDialog" class="editor-dialog screen-only" aria-labelledby="importDialogTitle">
+  <div class="dialog-heading">
+    <div><h2 id="importDialogTitle">Importeer afspraken</h2><p class="editor-muted" id="importSummary" aria-live="polite"></p></div>
+    <button type="button" class="close-button" data-close-dialog="importDialog" aria-label="Sluiten">×</button>
+  </div>
+  <div class="dialog-body">
+    <p class="import-notice" id="importWarnings" hidden></p>
+    <div class="selection-toolbar">
+      <input type="search" id="importSearch" placeholder="Zoek vak of datum…" aria-label="Zoek te importeren afspraak">
+      <div class="editor-actions"><button type="button" id="selectExamEvents">Alleen examens</button><button type="button" id="selectAllEvents">Alles</button><button type="button" id="selectNoEvents" class="quiet-button">Niets</button></div>
+    </div>
+    <div class="import-list" id="importEventList"></div>
+    <label class="check-line import-replace"><input type="checkbox" id="replaceImported" checked> Vervang het voorbeeldrooster en vorige imports (handmatige examens blijven)</label>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" data-close-dialog="importDialog">Annuleren</button>
+    <button type="button" class="primary" id="applyImport">Geselecteerde examens importeren</button>
+  </div>
+</dialog>
+
 <main class="paper-frame">
   <section class="sheet calendar-sheet" aria-labelledby="calendarTitle">
     <header class="page-header">
@@ -355,22 +599,868 @@
   </section>
 </main>
 <script>
-  (() => {
-    let activeMode = 'all';
-    function clearMode() {
-      delete document.body.dataset.printOnly;
-      activeMode = 'all';
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const tidy = value => String(value ?? '').replace(/\s+/gu,' ').trim();
+  const trimText = (value, limit=500) => tidy(value).slice(0,limit);
+  const normal = value => tidy(value).normalize('NFKC').toLocaleLowerCase('nl-BE');
+  const clone = obj => JSON.parse(JSON.stringify(obj));
+  const distinct = values => [...new Set(values.filter(Boolean))];
+  const id = () => globalThis.crypto?.randomUUID?.() || 'ex-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  const DAY = 86400000;
+  const MAX_DAYS = 730;
+  const MAX_ICS_BYTES = 5000000;
+  const STORAGE = 'examenkalender-v3';
+  const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  const shortMonths = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const weekdays = ['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];
+  const cap = s => s ? s[0].toUpperCase()+s.slice(1) : '';
+  const pad = n => String(n).padStart(2,'0');
+  const dateObj = s => new Date(s+'T00:00:00Z');
+  const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(dateObj(s).getTime()) && dateObj(s).toISOString().slice(0,10) === s;
+  const validTime = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  const addDays = (s,n) => new Date(dateObj(s).getTime()+n*DAY).toISOString().slice(0,10);
+  const diffDays = (later,earlier) => Math.round((dateObj(later)-dateObj(earlier))/DAY);
+  const weekNum = s => (dateObj(s).getUTCDay()+6)%7;
+  const startOfWeek = s => addDays(s,-weekNum(s));
+  const endOfWeek = s => addDays(s,6-weekNum(s));
+  const minDate = (a,b) => a<b?a:b;
+  const maxDate = (a,b) => a>b?a:b;
+  const ddmm = s => s.slice(8,10)+'/'+s.slice(5,7);
+  const shortDate = s => ddmm(s)+'/'+s.slice(0,4);
+  const prettyDate = s => { const d=dateObj(s); return d.getUTCDate()+' '+months[d.getUTCMonth()]+' '+d.getUTCFullYear(); };
+  const dayName = s => weekdays[dateObj(s).getUTCDay()];
+  const supportedZone = tz => { if(typeof tz!=='string'||!tz.trim())return false; try { new Intl.DateTimeFormat('en-GB',{timeZone:tz}).format(); return true; } catch (_) { return false; } };
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Brussels';
+  const baseZone = 'Europe/Brussels';
+
+  const printArea = document.querySelector('.paper-frame');
+  document.title='Examenkalender';
+  const originalPrintHTML = printArea.innerHTML;
+  const originalWeekHeader = printArea.querySelector('.week-header').outerHTML;
+  const originalCampus = printArea.querySelector('.overview-meta span').textContent.trim();
+
+  function getTextWithoutLabel(el) {
+    if (!el) return '';
+    const copy=el.cloneNode(true);
+    copy.querySelector('.info-key')?.remove();
+    return tidy(copy.textContent);
+  }
+  function parseMomentTime(text, detail) {
+    const m=text.match(/^(\d\d:\d\d)(?:[–-](\d\d:\d\d))?$/);
+    return {start:m?.[1]||'',end:m?.[2]||'',allDay:/hele dag/i.test(text),detail:tidy(detail),endDate:''};
+  }
+  const exampleExams = [...printArea.querySelectorAll('.exam-card')].map((el,i) => ({
+    id:'voorbeeld-'+(i+1), source:'example', originKey:'',
+    date:el.dataset.examDate, code:el.dataset.code, title:el.querySelector('h2').textContent.trim(),
+    kind:el.querySelector('.exam-kind')?.textContent.trim() || '',
+    moments:[...el.querySelectorAll('.moment')].map(m=>parseMomentTime(m.querySelector('time').textContent,m.querySelector('span')?.textContent || '')),
+    rooms:getTextWithoutLabel(el.querySelector('.room-list')),
+    lecturers:getTextWithoutLabel(el.querySelector('.lecturers')),
+    campus:'', assignedRoom:'', assignedSlot:'',
+    showSlot:!!el.querySelector('.exam-schedule .write-field')
+  }));
+  const EXAMPLE = {
+    start:'2026-12-15', end:'2027-01-27', autoEnd:true, campus:originalCampus,
+    timeZone:baseZone, icalUrl:'', rememberLink:true, exams:exampleExams
+  };
+  const exampleCodeMap = new Map(exampleExams.map(e=>[normal(e.title),e.code]));
+  function automaticCode(title) {
+    const clean=tidy(title).replace(/^(examen|exam|tentamen)\s*[:\-]\s*/i,'');
+    if (exampleCodeMap.has(normal(clean))) return exampleCodeMap.get(normal(clean));
+    if (clean.length<=10) return clean;
+    let words=clean.match(/[\p{L}\p{N}]+/gu)||[];
+    words=words.filter(w=>!['de','het','een','van','voor','en','of','the','and','for','in','to','met','on'].includes(w.toLowerCase()));
+    if (words.length>1) {
+      const last=words.at(-1), hasLevel=/^(?:[IVX]{1,5}|\d+)$/i.test(last);
+      const acronym=(hasLevel?words.slice(0,-1):words).map(w=>w[0].toUpperCase()).join('').slice(0,7);
+      return (acronym+(hasLevel?' '+last.toUpperCase():'')).slice(0,12);
     }
-    document.querySelectorAll('[data-print]').forEach(button => {
-      button.addEventListener('click', () => {
-        activeMode = button.dataset.print;
-        if (activeMode === 'all') delete document.body.dataset.printOnly;
-        else document.body.dataset.printOnly = activeMode;
-        window.print();
+    return clean.slice(0,10);
+  }
+  function groupKey(exam) { return exam.date+'|'+normal(exam.title); }
+  function sortExams(exams) {
+    return [...exams].sort((a,b)=>a.date.localeCompare(b.date) ||
+      (a.moments[0]?.start||'').localeCompare(b.moments[0]?.start||'') ||
+      a.title.localeCompare(b.title,'nl-BE'));
+  }
+  function sortMoments(moments) {
+    return [...moments].sort((a,b)=>(a.start||'').localeCompare(b.start||'') || (a.end||'').localeCompare(b.end||''));
+  }
+  function sanitizeMoment(raw, examDate) {
+    const start=validTime(raw?.start)?raw.start:'';
+    const end=validTime(raw?.end)?raw.end:'';
+    return {start,end,endDate:validDate(raw?.endDate)?raw.endDate:'',
+      allDay:!!raw?.allDay, detail:trimText(raw?.detail,900)};
+  }
+  function sanitizeExam(raw) {
+    if (!raw || !validDate(raw.date) || !tidy(raw.title)) return null;
+    const title=trimText(raw.title,180);
+    let moments=Array.isArray(raw.moments)?raw.moments.slice(0,30).map(m=>sanitizeMoment(m,raw.date)):[];
+    if (!moments.length) moments=[sanitizeMoment({},raw.date)];
+    return {
+      id:typeof raw.id==='string' && raw.id ? raw.id.slice(0,180) : id(),
+      source:['example','manual','ical'].includes(raw.source)?raw.source:'manual',
+      originKey:typeof raw.originKey==='string'?raw.originKey.slice(0,300):'',
+      date:raw.date, title, code:trimText(raw.code,12)||automaticCode(title),
+      kind:trimText(raw.kind,150), moments:sortMoments(moments),
+      rooms:trimText(raw.rooms,3000), lecturers:trimText(raw.lecturers,1000), campus:trimText(raw.campus,120),
+      assignedRoom:trimText(raw.assignedRoom,200), assignedSlot:trimText(raw.assignedSlot,100), showSlot:!!raw.showSlot
+    };
+  }
+  function normalizeState(raw) {
+    if (!raw || !validDate(raw.start) || !Array.isArray(raw.exams)) return clone(EXAMPLE);
+    return {
+      start:raw.start, end:validDate(raw.end)?maxDate(raw.end,raw.start):addDays(raw.start,27),
+      autoEnd:raw.autoEnd!==false, campus:trimText(raw.campus,100),
+      timeZone:supportedZone(raw.timeZone)?raw.timeZone:baseZone,
+      rememberLink:raw.rememberLink!==false,
+      icalUrl:raw.rememberLink!==false && typeof raw.icalUrl==='string' ? raw.icalUrl.slice(0,3000) : '',
+      exams:raw.exams.slice(0,1500).map(sanitizeExam).filter(Boolean)
+    };
+  }
+  let state;
+  try {
+    const saved=localStorage.getItem(STORAGE);
+    state=saved?normalizeState(JSON.parse(saved)):clone(EXAMPLE);
+  } catch (_) { state=clone(EXAMPLE); }
+
+  function todayISO(zone=state.timeZone) {
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const pick=t=>parts.find(p=>p.type===t)?.value;
+    return pick('year')+'-'+pick('month')+'-'+pick('day');
+  }
+  function rawEnd() {
+    if (!state.autoEnd) return maxDate(state.start,state.end);
+    const dates=state.exams.map(e=>e.date).filter(date=>date>=state.start).sort();
+    return dates.at(-1) || maxDate(state.start,state.end);
+  }
+  function effectiveEnd() { return minDate(rawEnd(),addDays(state.start,MAX_DAYS-1)); }
+  function isInPeriod(exam) { return exam.date>=state.start && exam.date<=effectiveEnd(); }
+  function persist() {
+    const saved={...state,icalUrl:state.rememberLink?state.icalUrl:''};
+    try {
+      localStorage.setItem(STORAGE,JSON.stringify(saved));
+      $('storageStatus').textContent=state.exams.some(e=>e.source==='example')?'Voorbeeldrooster · lokaal opgeslagen':'Lokaal opgeslagen op dit apparaat';
+    } catch (_) {
+      $('storageStatus').textContent='Lokale opslag niet beschikbaar; wijzigingen blijven in dit venster.';
+    }
+  }
+
+  /* De oorspronkelijke afdrukvorm, met dynamisch ingevulde gegevens. */
+  function momentLabel(moment, examDate='') {
+    if (moment.allDay) return 'Hele dag';
+    if (!moment.start) return 'Tijd n.t.b.';
+    let text=moment.start+(moment.end?'–'+moment.end:'');
+    if (examDate && moment.endDate && moment.endDate>examDate) text+=' (+'+diffDays(moment.endDate,examDate)+' d)';
+    return text;
+  }
+  function timeForCalendar(moment) {
+    if (moment.allDay) return 'Hele dag';
+    if (!moment.start) return 'Tijd n.t.b.';
+    return moment.start+(moment.end?'–'+moment.end:'');
+  }
+  function wrapRooms(s) { return esc(s).replace(/GSCH[BP]\.[0-9]\.[0-9]{3}/g,m=>'<span class="roomcode">'+m+'</span>'); }
+  function examDayBody(exams) {
+    if (exams.length===1) {
+      const e=exams[0], times=distinct(e.moments.map(timeForCalendar));
+      const extra=times.length>2 ? '<span>+'+(times.length-2)+'</span>' : '';
+      return '<div class="exam-in-day"><strong'+(e.code.length>8?' class="long-code"':'')+'>'+esc(e.code)+'</strong><div class="calendar-times'+(times.length>2?' compact-times':'')+'">'+
+        times.slice(0,2).map(t=>'<span>'+esc(t)+'</span>').join('')+extra+'</div></div>';
+    }
+    const shown=exams.slice(0,3);
+    return '<div class="multi-exams">'+shown.map(e=>{
+      const first=e.moments[0];
+      const time=first?timeForCalendar(first):'';
+      return '<div class="multi-exam-line"><b>'+esc(e.code)+'</b><span>'+esc(time)+(e.moments.length>1?' +'+(e.moments.length-1):'')+'</span></div>';
+    }).join('')+(exams.length>shown.length?'<div class="more-exams">+'+(exams.length-shown.length)+' examens</div>':'')+'</div>';
+  }
+  function calendarCell(iso,start,end,dayMap,nextExams) {
+    const classes=['day'];
+    if (weekNum(iso)>=5) classes.push('weekend');
+    if (iso<start || iso>end) return '<div class="'+classes.concat('out-of-range').join(' ')+'" aria-hidden="true"><div class="day-top"><span class="day-date">'+ddmm(iso)+'</span></div></div>';
+    const same=dayMap.get(iso)||[];
+    const isExam=same.length>0;
+    if (isExam) classes.push('exam-day');
+    const top='<div class="day-top"><span class="day-date">'+ddmm(iso)+'</span>'+
+      (isExam?'<span class="exam-tag">EXAMEN</span>':'')+'<span class="tick-box" aria-hidden="true"></span></div>';
+    let label=dayName(iso)+' '+dateObj(iso).getUTCDate()+' '+months[dateObj(iso).getUTCMonth()];
+    let body='';
+    if (isExam) {
+      label+=': examen '+same.map(e=>e.code).join(', ')+'; '+same.flatMap(e=>e.moments.map(m=>momentLabel(m,e.date))).join(', ');
+      body=examDayBody(same);
+    } else {
+      const upcoming=nextExams.find(e=>e.date>iso);
+      if (upcoming) {
+        const n=diffDays(upcoming.date,iso);
+        const codes=distinct((dayMap.get(upcoming.date)||[upcoming]).map(e=>e.code));
+        const code=codes.join(' + ');
+        label+=': '+n+(n===1?' dag':' dagen')+' tot '+code;
+        body='<div class="day-count"><div class="count"><strong>'+n+'</strong><span>'+(n===1?'dag':'dagen')+'</span></div><span class="target'+(code.length>7?' long-target':'')+'">'+esc(code)+'</span></div>';
+      }
+    }
+    return '<div class="'+classes.join(' ')+'" data-date="'+iso+'" aria-label="'+esc(label)+'">'+top+body+'</div>';
+  }
+  function calendarSheet(cells,from,to,index) {
+    return '<section class="sheet calendar-sheet" aria-labelledby="calendarTitle-'+index+'"><header class="page-header"><h1 id="calendarTitle-'+index+'">Aftelkalender</h1><p class="period">'+
+      prettyDate(from)+' – '+prettyDate(to)+'</p></header><div class="cal-wrap">'+originalWeekHeader+'<div class="calendar-grid">'+cells.join('')+'</div></div></section>';
+  }
+  function overviewDateLabel(exams) {
+    const dates=exams.map(e=>e.date).sort();
+    const first=dates[0]||state.start, last=dates.at(-1)||effectiveEnd();
+    const f=dateObj(first), l=dateObj(last);
+    const firstLabel=cap(months[f.getUTCMonth()])+' '+f.getUTCFullYear();
+    if (f.getUTCMonth()===l.getUTCMonth() && f.getUTCFullYear()===l.getUTCFullYear()) return firstLabel;
+    return firstLabel+' – '+months[l.getUTCMonth()]+' '+l.getUTCFullYear();
+  }
+  function filledLine(label,value) {
+    return '<div class="write-field">'+esc(label)+' <span'+(value?' class="filled-field"':'')+'>'+esc(value)+'</span></div>';
+  }
+  function examCard(e) {
+    const d=dateObj(e.date);
+    const campus=e.campus && normal('Campus '+e.campus)!==normal(state.campus) && normal(e.campus)!==normal(state.campus) ? ' (Campus '+e.campus+')' : '';
+    const rooms=e.rooms+(e.rooms?campus:campus.trim());
+    const times=e.moments.map(m=>'<div class="moment"><time>'+esc(momentLabel(m,e.date))+'</time>'+
+      (m.detail?'<span class="wrap-dynamic">'+esc(m.detail)+'</span>':'')+'</div>').join('');
+    return '<article class="exam-card" data-exam-date="'+e.date+'" data-code="'+esc(e.code)+'">'+
+      '<div class="exam-date-block"><div class="weekday-name">'+dayName(e.date)+'</div><div class="big-date"><strong>'+pad(d.getUTCDate())+'</strong><span>'+shortMonths[d.getUTCMonth()]+'</span></div><span class="course-code">'+esc(e.code)+'</span></div>'+
+      '<div class="exam-detail"><h2 class="wrap-dynamic">'+esc(e.title)+'</h2>'+(e.kind?'<p class="exam-kind wrap-dynamic">'+esc(e.kind)+'</p>':'')+
+      '<div class="exam-content"><div class="exam-schedule"><div class="moments">'+times+'</div>'+(e.showSlot||e.assignedSlot?filledLine('Mijn tijdslot',e.assignedSlot):'')+'</div>'+
+      '<div class="exam-info">'+(rooms?'<p class="room-list wrap-dynamic"><b class="info-key">Lokalen</b> '+wrapRooms(rooms)+'</p>':'')+
+      (e.lecturers?'<p class="lecturers wrap-dynamic"><b class="info-key">Lectoren</b> '+esc(e.lecturers)+'</p>':'')+
+      filledLine('Mijn lokaal',e.assignedRoom)+'</div></div></div></article>';
+  }
+  function overviewSheet(exams,index) {
+    return '<section class="sheet overview-sheet" aria-labelledby="overviewTitle-'+index+'"><header class="page-header"><h1 id="overviewTitle-'+index+'">Examenoverzicht</h1>'+
+      '<div class="overview-meta"><b class="wrap-meta">'+esc(overviewDateLabel(exams))+'</b>'+
+      (tidy(state.campus)?'<span class="wrap-meta">'+esc(tidy(state.campus))+'</span>':'')+'</div></header>'+
+      '<div class="exam-list">'+(exams.length?exams.map(examCard).join(''):'<p class="empty-overview">Geen examens in deze periode.</p>')+'</div></section>';
+  }
+  function originalUnchanged() {
+    return state.start===EXAMPLE.start && effectiveEnd()===EXAMPLE.end && state.campus===EXAMPLE.campus &&
+      JSON.stringify(state.exams.map(sanitizeExam))===JSON.stringify(EXAMPLE.exams.map(sanitizeExam));
+  }
+  function renderPrint() {
+    if (originalUnchanged()) {
+      if (printArea.innerHTML!==originalPrintHTML) printArea.innerHTML=originalPrintHTML;
+      return;
+    }
+    const start=state.start,end=effectiveEnd(), all=sortExams(state.exams);
+    const included=all.filter(e=>e.date>=start&&e.date<=end);
+    const dayMap=new Map();
+    all.forEach(e=>{ if (!dayMap.has(e.date)) dayMap.set(e.date,[]); dayMap.get(e.date).push(e); });
+    const future=all.filter(e=>e.date>=start);
+    const last=endOfWeek(end);
+    const calendars=[];
+    for (let week=startOfWeek(start);week<=last;week=addDays(week,49)) {
+      const finalDay=minDate(addDays(week,48),last), cells=[];
+      for(let d=week;d<=finalDay;d=addDays(d,1)) cells.push(calendarCell(d,start,end,dayMap,future));
+      calendars.push(calendarSheet(cells,maxDate(week,start),minDate(finalDay,end),calendars.length+1));
+    }
+    printArea.innerHTML=calendars.join('')+overviewSheet(included,1);
+    // Keep the familiar five-card page layout; longer entries can take their own page.
+    const cards=[...printArea.querySelectorAll('.overview-sheet .exam-card')];
+    if (cards.length) {
+      const header=printArea.querySelector('.overview-sheet .page-header');
+      const headerMargin=parseFloat(getComputedStyle(header).marginBottom)||0;
+      const available=279*(96/25.4)-header.getBoundingClientRect().height-headerMargin-11;
+      const pages=[];let group=[],used=0;
+      cards.forEach((card,i)=>{
+        const h=card.getBoundingClientRect().height;
+        if(group.length && (group.length>=5 || used+h>available)){pages.push(group);group=[];used=0;}
+        group.push(included[i]);used+=h;
       });
+      if(group.length)pages.push(group);
+      if(pages.length>1) printArea.innerHTML=calendars.join('')+pages.map((g,i)=>overviewSheet(g,i+1)).join('');
+    }
+  }
+
+  function renderList() {
+    const exams=sortExams(state.exams);
+    const outside=exams.filter(e=>!isInPeriod(e)).length;
+    $('examEditorList').innerHTML=exams.length?exams.map(e=>
+      '<div class="editor-exam-row" data-editor-id="'+esc(e.id)+'">'+
+      '<div class="editor-exam-date">'+shortDate(e.date)+'</div>'+
+      '<div class="editor-exam-title">'+esc(e.title)+' <span class="editor-tag">'+esc(e.code)+'</span>'+
+      (!isInPeriod(e)?'<span class="editor-tag outside">Buiten periode</span>':'')+'</div>'+
+      '<div class="editor-exam-time">'+e.moments.map(m=>esc(momentLabel(m,e.date))).join('<br>')+'</div>'+
+      '<div class="editor-exam-buttons"><button type="button" class="quiet-button" data-edit-exam="'+esc(e.id)+'">Bewerken</button><button type="button" class="delete-button" data-remove-exam="'+esc(e.id)+'" aria-label="Verwijder '+esc(e.title)+'">Verwijder</button></div></div>'
+    ).join(''):'<p class="empty-editor">Nog geen examens. Importeer je iCal-rooster of voeg een examen toe.</p>';
+    const selected=exams.length-outside;
+    const slots=exams.filter(isInPeriod).reduce((sum,e)=>sum+e.moments.length,0);
+    const calendarPages=printArea.querySelectorAll('.calendar-sheet').length;
+    const overviewPages=printArea.querySelectorAll('.overview-sheet').length;
+    $('rosterSummary').textContent=selected+' '+(selected===1?'examen':'examens')+' · '+slots+' '+(slots===1?'tijdslot':'tijdsloten')+
+      ' · '+(calendarPages+overviewPages)+' afdrukpagina’s'+(outside?' · '+outside+' buiten periode':'');
+  }
+  function syncControls() {
+    $('startDate').value=state.start;
+    $('endDate').min=state.start;
+    $('endDate').max=addDays(state.start,MAX_DAYS-1);
+    $('endDate').value=effectiveEnd();
+    $('endDate').disabled=state.autoEnd;
+    $('autoEnd').checked=state.autoEnd;
+    $('campusLabel').value=state.campus;
+    $('timeZone').value=state.timeZone;
+    $('rememberLink').checked=state.rememberLink;
+    const limited=rawEnd()>effectiveEnd();
+    $('periodHint').textContent=limited?'De periode is begrensd tot 730 dagen; kies een latere startdatum.':
+      'Langere periodes krijgen automatisch extra liggende kalenderpagina’s.';
+  }
+  function renderAll(save=true) { syncControls();renderPrint();renderList();if(save)persist(); }
+  const zones=distinct([baseZone,'Europe/Amsterdam','Europe/Paris','Europe/London','UTC',browserZone,
+    ...(typeof Intl.supportedValuesOf==='function'?Intl.supportedValuesOf('timeZone'):[])]);
+  $('timeZone').innerHTML=zones.filter(supportedZone).map(z=>'<option value="'+esc(z)+'">'+esc(z)+(z===baseZone?' (België)':'')+'</option>').join('');
+  if (![...$('timeZone').options].some(o=>o.value===state.timeZone)) {
+    const option=document.createElement('option');option.value=state.timeZone;option.textContent=state.timeZone;$('timeZone').append(option);
+  }
+  $('icalUrl').value=state.icalUrl;
+  $('fetchCalendar').textContent=state.icalUrl?'Vernieuwen':'Ophalen';
+  $('startDate').addEventListener('change',()=>{
+    if(validDate($('startDate').value)){state.start=$('startDate').value;if(state.end<state.start)state.end=addDays(state.start,27);}renderAll();
+  });
+  $('todayStart').addEventListener('click',()=>{state.start=todayISO();if(state.end<state.start)state.end=addDays(state.start,27);renderAll();});
+  $('endDate').addEventListener('change',()=>{if(validDate($('endDate').value)){state.end=maxDate(state.start,minDate($('endDate').value,addDays(state.start,MAX_DAYS-1)));}renderAll();});
+  $('autoEnd').addEventListener('change',()=>{
+    if(!$('autoEnd').checked)state.end=effectiveEnd();state.autoEnd=$('autoEnd').checked;renderAll();
+  });
+  $('campusLabel').addEventListener('input',()=>{state.campus=$('campusLabel').value;renderPrint();renderList();persist();});
+  $('timeZone').addEventListener('change',()=>{state.timeZone=$('timeZone').value;if(state.exams.some(e=>e.source==='ical'))setFeedStatus('Tijdzone aangepast. Vernieuw of importeer je iCal opnieuw om de tijden om te zetten.');persist();});
+  $('rememberLink').addEventListener('change',()=>{state.rememberLink=$('rememberLink').checked;if(!state.rememberLink)state.icalUrl='';persist();});
+  $('forgetLink').addEventListener('click',()=>{state.icalUrl='';$('icalUrl').value='';$('fetchCalendar').textContent='Ophalen';$('downloadFallback').hidden=true;setFeedStatus('Opgeslagen abonnementslink verwijderd.');persist();});
+  $('icalUrl').addEventListener('input',()=>{$('fetchCalendar').textContent=state.icalUrl&&$('icalUrl').value.trim()===state.icalUrl?'Vernieuwen':'Ophalen';});
+  $('clearSchedule').addEventListener('click',()=>{
+    if(state.exams.length && !confirm('Alle examens uit dit rooster verwijderen en leeg beginnen?'))return;
+    const s=todayISO();
+    state={start:s,end:addDays(s,27),autoEnd:true,campus:'',timeZone:state.timeZone,icalUrl:'',rememberLink:state.rememberLink,exams:[]};
+    $('icalUrl').value='';$('fetchCalendar').textContent='Ophalen';$('downloadFallback').hidden=true;setFeedStatus('');renderAll();
+  });
+  $('resetDemo').addEventListener('click',()=>{
+    if(state.exams.length&&!originalUnchanged()&&!confirm('Het huidige rooster vervangen door het voorbeeldrooster?'))return;
+    state=clone(EXAMPLE);$('icalUrl').value='';$('fetchCalendar').textContent='Ophalen';$('downloadFallback').hidden=true;setFeedStatus('');renderAll();
+  });
+  $('toggleSettings').addEventListener('click',()=>{
+    const panel=$('settingsPanel');panel.hidden=!panel.hidden;
+    $('toggleSettings').textContent=panel.hidden?'Instellingen tonen':'Instellingen verbergen';
+    $('toggleSettings').setAttribute('aria-expanded',String(!panel.hidden));
+  });
+
+  /* Handmatig toevoegen, bewerken en verwijderen. */
+  let editingId=null;
+  function addMomentEditor(moment={start:'',end:'',allDay:false,detail:''}) {
+    const div=document.createElement('div');div.className='moment-editor-row';
+    div.innerHTML='<label class="field"><span>Begintijd</span><input type="time" class="moment-start" value="'+esc(moment.start||'')+'"></label>'+
+      '<label class="field"><span>Eindtijd</span><input type="time" class="moment-end" value="'+esc(moment.end||'')+'"></label>'+
+      '<label class="field moment-detail"><span>Vorm / software / info</span><input class="moment-info" maxlength="900" value="'+esc(moment.detail||'')+'" placeholder="Bijv. ANS"></label>'+
+      '<button class="delete-button moment-remove" type="button" aria-label="Tijdslot verwijderen">×</button>'+
+      '<label class="check-line moment-all-day"><input class="moment-all" type="checkbox"'+(moment.allDay?' checked':'')+'> Hele dag</label>';
+    const all=div.querySelector('.moment-all');
+    const update=()=>{div.querySelector('.moment-start').disabled=all.checked;div.querySelector('.moment-end').disabled=all.checked;};
+    all.addEventListener('change',update);update();
+    div.querySelector('.moment-remove').addEventListener('click',()=>{
+      if($('momentEditorList').children.length===1){div.querySelector('.moment-start').value='';div.querySelector('.moment-end').value='';div.querySelector('.moment-info').value='';all.checked=false;update();}
+      else div.remove();
     });
-    window.addEventListener('afterprint', clearMode);
-  })();
+    $('momentEditorList').append(div);
+  }
+  function openExamEditor(exam=null) {
+    editingId=exam?.id||null;
+    $('editDialogTitle').textContent=exam?'Examen bewerken':'Examen toevoegen';
+    $('examTitle').value=exam?.title||'';$('examCode').value=exam?.code||'';$('examCode').placeholder=automaticCode(exam?.title||'')||'Bijv. CN II';
+    $('examDate').value=exam?.date||maxDate(state.start,minDate(todayISO(),effectiveEnd()));
+    $('examKind').value=exam?.kind||'';$('examRooms').value=exam?.rooms||'';$('examLecturers').value=exam?.lecturers||'';
+    $('assignedRoom').value=exam?.assignedRoom||'';$('assignedSlot').value=exam?.assignedSlot||'';$('showSlot').checked=!!exam?.showSlot;
+    $('momentEditorList').innerHTML='';
+    (exam?.moments?.length?exam.moments:[{}]).forEach(addMomentEditor);
+    $('examFormError').textContent='';
+    $('examDialog').showModal();$('examTitle').focus();
+  }
+  $('addExam').addEventListener('click',()=>openExamEditor());
+  $('addMoment').addEventListener('click',()=>{
+    if($('momentEditorList').children.length<30)addMomentEditor();
+  });
+  $('examTitle').addEventListener('input',()=>{ $('examCode').placeholder=automaticCode($('examTitle').value)||'Bijv. CN II'; });
+  $('examEditorList').addEventListener('click',event=>{
+    const edit=event.target.closest('[data-edit-exam]'),remove=event.target.closest('[data-remove-exam]');
+    if(edit)openExamEditor(state.exams.find(e=>e.id===edit.dataset.editExam));
+    if(remove){
+      const exam=state.exams.find(e=>e.id===remove.dataset.removeExam);
+      if(exam&&confirm('Examen "'+exam.title+'" verwijderen?')){state.exams=state.exams.filter(e=>e.id!==exam.id);renderAll();}
+    }
+  });
+  $('examForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    const title=tidy($('examTitle').value), date=$('examDate').value;
+    if(!title||!validDate(date)){$('examFormError').textContent='Vul een vaknaam en geldige datum in.';return;}
+    const rawMoments=[...$('momentEditorList').querySelectorAll('.moment-editor-row')];
+    const moments=[];
+    for(const row of rawMoments) {
+      const allDay=row.querySelector('.moment-all').checked;
+      const start=allDay?'':row.querySelector('.moment-start').value;
+      const end=allDay?'':row.querySelector('.moment-end').value;
+      if(!start&&end){$('examFormError').textContent='Vul bij een eindtijd ook een begintijd in.';return;}
+      const endDate=start&&end&&end<start?addDays(date,1):'';
+      moments.push({start,end,endDate,allDay,detail:row.querySelector('.moment-info').value});
+    }
+    const old=state.exams.find(e=>e.id===editingId);
+    const exam=sanitizeExam({
+      id:old?.id||id(),source:'manual',originKey:old?.originKey||(old?.source==='ical'?groupKey(old):''),
+      date,title,code:$('examCode').value,kind:$('examKind').value,moments,
+      rooms:$('examRooms').value,lecturers:$('examLecturers').value,campus:old?.campus||'',
+      assignedRoom:$('assignedRoom').value,assignedSlot:$('assignedSlot').value,showSlot:$('showSlot').checked
+    });
+    if(!exam)return;
+    const index=state.exams.findIndex(e=>e.id===editingId);
+    if(index>=0)state.exams[index]=exam;else state.exams.push(exam);
+    $('examDialog').close();renderAll();
+  });
+  document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.closeDialog).close()));
+
+  /* Zelfstandige iCalendar-lezer. Geen bibliotheken, externe proxy of account nodig. */
+  const zoneFormatters=new Map();
+  function zonedParts(ms,zone) {
+    if(!zoneFormatters.has(zone))zoneFormatters.set(zone,new Intl.DateTimeFormat('en-GB',{
+      timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }));
+    const items=zoneFormatters.get(zone).formatToParts(new Date(ms));
+    const get=key=>Number(items.find(p=>p.type===key)?.value);
+    return {year:get('year'),month:get('month'),day:get('day'),hour:get('hour')%24,minute:get('minute'),second:get('second')};
+  }
+  const partsEpoch=p=>Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second||0);
+  const localFromParts=p=>({date:String(p.year).padStart(4,'0')+'-'+pad(p.month)+'-'+pad(p.day),time:pad(p.hour)+':'+pad(p.minute)});
+  function fromInstant(ms,zone) { return {...localFromParts(zonedParts(ms,zone)),allDay:false,instant:ms}; }
+  function guessZone(raw) {
+    let z=String(raw||'').replace(/^"|"$/g,'').trim();
+    if(!z)return '';
+    if(supportedZone(z))return z;
+    z=z.replace(/^\/+/,'');
+    const aliases={'W. Europe Standard Time':'Europe/Berlin','Romance Standard Time':'Europe/Brussels','GMT Standard Time':'Europe/London',
+      'Central Europe Standard Time':'Europe/Budapest','Central European Standard Time':'Europe/Warsaw','Eastern Standard Time':'America/New_York',
+      'Pacific Standard Time':'America/Los_Angeles','UTC':'UTC'};
+    if(aliases[z])return aliases[z];
+    const match=z.match(/(?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific)\/[A-Za-z0-9_+\-/]+$/);
+    return match&&supportedZone(match[0])?match[0]:'';
+  }
+  function instantFromWall(parts,zone) {
+    const target=partsEpoch(parts);
+    let guess=target;
+    for(let i=0;i<5;i++){
+      const delta=target-partsEpoch(zonedParts(guess,zone));
+      if(delta===0)return guess;
+      guess+=delta;
+    }
+    return guess;
+  }
+  function dateProperty(prop,targetZone,warnings) {
+    if(!prop)return null;
+    const val=prop.value.trim();
+    const d=val.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if(d){
+      const date=d[1]+'-'+d[2]+'-'+d[3];
+      return validDate(date)?{date,time:'',allDay:true,instant:null}:null;
+    }
+    const m=val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z|[+-]\d{4})?$/i);
+    if(!m)return null;
+    const p={year:+m[1],month:+m[2],day:+m[3],hour:+m[4],minute:+m[5],second:+(m[6]||0)};
+    const local=localFromParts(p);
+    if(!validDate(local.date)||!validTime(local.time)||p.second>60)return null;
+    const suffix=m[7]||'';
+    if(suffix) {
+      const offset=suffix.toUpperCase()==='Z'?0:((suffix[0]==='-'?-1:1)*(Number(suffix.slice(1,3))*60+Number(suffix.slice(3,5))));
+      return fromInstant(partsEpoch(p)-offset*60000,targetZone);
+    }
+    if(prop.params.TZID){
+      const tz=guessZone(prop.params.TZID);
+      if(tz)return fromInstant(instantFromWall(p,tz),targetZone);
+      warnings.add('Een onbekende iCal-tijdzone werd als lokale tijd gelezen. Controleer die afspraken.');
+    }
+    return {...local,allDay:false,instant:instantFromWall(p,targetZone)};
+  }
+  function decodeText(value) {
+    return String(value??'').replace(/\\([nN,;\\])/g,(_match,c)=>c==='n'||c==='N'?'\n':c);
+  }
+  function splitUnquoted(s,separator) {
+    const parts=[];let from=0,quote=false;
+    for(let i=0;i<s.length;i++){
+      if(s[i]==='"'&&s[i-1]!=='\\')quote=!quote;
+      else if(s[i]===separator&&!quote){parts.push(s.slice(from,i));from=i+1;}
+    }
+    parts.push(s.slice(from));return parts;
+  }
+  function contentLine(line) {
+    let colon=-1,quote=false;
+    for(let i=0;i<line.length;i++){
+      if(line[i]==='"'&&line[i-1]!=='\\')quote=!quote;
+      if(line[i]===':'&&!quote){colon=i;break;}
+    }
+    if(colon<1)return null;
+    const tokens=splitUnquoted(line.slice(0,colon),';');
+    const key=tokens.shift().split('.').at(-1).toUpperCase();
+    const params={};
+    for(const token of tokens){const n=token.indexOf('=');if(n>0)params[token.slice(0,n).toUpperCase()]=token.slice(n+1).replace(/^"|"$/g,'');}
+    return {key,params,value:line.slice(colon+1)};
+  }
+  function readEvents(text) {
+    if(typeof text!=='string'||text.length>MAX_ICS_BYTES)throw new Error('Dit iCal-bestand is te groot (maximaal 5 MB).');
+    const lines=text.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n[ \t]/g,'').split('\n');
+    if(!lines.some(line=>line.trim().toUpperCase()==='BEGIN:VCALENDAR'))throw new Error('De inhoud is geen geldig iCal-bestand.');
+    let event=null,depth=0;const result=[];
+    for(const line of lines){
+      const upper=line.trim().toUpperCase();
+      if(upper==='BEGIN:VEVENT'){event={};depth=0;continue;}
+      if(!event)continue;
+      if(upper==='END:VEVENT'&&depth===0){result.push(event);event=null;if(result.length>3000)throw new Error('Meer dan 3.000 afspraken: exporteer een kortere periode.');continue;}
+      if(upper.startsWith('BEGIN:')){depth++;continue;}
+      if(upper.startsWith('END:')){depth=Math.max(0,depth-1);continue;}
+      if(depth!==0)continue;
+      const p=contentLine(line);
+      if(p)(event[p.key]||(event[p.key]=[])).push(p);
+    }
+    return result;
+  }
+  function prop(event,name){return event[name]?.[0];}
+  function propertyText(event,name){return decodeText(prop(event,name)?.value||'');}
+  function durationMs(text) {
+    const m=String(text||'').match(/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i);
+    if(!m)return 0;
+    return ((+m[1]||0)*7*DAY)+((+m[2]||0)*DAY)+((+m[3]||0)*3600000)+((+m[4]||0)*60000)+((+m[5]||0)*1000);
+  }
+  function normalizeMode(s) {
+    const t=tidy(s);
+    if(/^ans\s*:\s*digitaal/i.test(t))return 'ANS'+(t.match(/\([^)]*\)/)?.[0]?' '+t.match(/\([^)]*\)/)[0]:'');
+    if(/^software\s*\(niet\s*ans\)/i.test(t))return 'Software (niet ANS)';
+    return t;
+  }
+  function cleanRoomName(room) {
+    let r=tidy(room).replace(/\s*\.\s*$/,'');
+    const laptop=r.match(/^(.*?)\s+Laptoplokaal\b\s*(.*?)$/i);
+    if(laptop)return tidy(laptop[1])+(tidy(laptop[2])?' ('+tidy(laptop[2])+')':'');
+    const hybrid=r.match(/^(.*?)\s+Hybridelokaal\b\s*(.*?)$/i);
+    if(hybrid)return tidy(hybrid[1])+' (hybride'+(tidy(hybrid[2])?', '+tidy(hybrid[2]):'')+')';
+    return r;
+  }
+  function compactRows(rows) {
+    const letters=distinct(rows.map(r=>r.toUpperCase())).sort((a,b)=>a.localeCompare(b,'nl-BE',{numeric:true}));
+    const numeric=letters.every(x=>/^\d+$/.test(x));
+    const alphabetic=letters.every(x=>/^[A-Z]$/.test(x));
+    if(!numeric&&!alphabetic)return letters.join(', ');
+    const value=x=>numeric?Number(x):x.charCodeAt(0);
+    const groups=[];
+    for(let i=0;i<letters.length;){
+      let j=i;
+      while(j+1<letters.length&&value(letters[j+1])===value(letters[j])+1)j++;
+      groups.push(i===j?letters[i]:letters[i]+'–'+letters[j]);i=j+1;
+    }
+    return groups.join(', ');
+  }
+  function parseRooms(raw, isTimeEdit) {
+    const s=tidy(raw);
+    if(!isTimeEdit)return {rooms:s?[s]:[],campuses:[]};
+    const parts=s?s.split(/,\s*/):[];
+    const campuses=[];
+    const locs=[];
+    for(const piece of parts){
+      const matched=piece.match(/^(.*?)\s*\.?\s*Campus:\s*(.+)$/i);
+      const campus=matched?tidy(matched[2]):'';
+      if(campus)campuses.push(campus);
+      const room=cleanRoomName(matched?matched[1]:piece);
+      if(room)locs.push({room,campus});
+    }
+    const uniqueCampuses=distinct(campuses);
+    const items=[],rowGroups=new Map();
+    for(const loc of locs){
+      const m=loc.room.match(/^(.*?)\s*(?:-\s*)?\brij\s+([A-Za-z0-9]+)$/i);
+      const suffix=uniqueCampuses.length>1&&loc.campus?' (Campus '+loc.campus+')':'';
+      if(m){
+        const prefix=tidy(m[1]).replace(/\s*-\s*$/,'');
+        const key=prefix+'|'+loc.campus;
+        if(!rowGroups.has(key)){const obj={prefix,rows:[],suffix};rowGroups.set(key,obj);items.push(obj);}
+        rowGroups.get(key).rows.push(m[2]);
+      }else items.push({room:loc.room+suffix});
+    }
+    return {
+      rooms:distinct(items.map(i=>i.room||(i.prefix+' ('+(distinct(i.rows).length===1?'rij ':'rijen ')+compactRows(i.rows)+')'+i.suffix))),
+      campuses:uniqueCampuses
+    };
+  }
+  function timeEditDetails(summary,description,location) {
+    const m=summary.match(/^(.*?)\s*,\s*Werkvorm:\s*([^,]+)(?:,\s*(.*))?$/is);
+    if(!m)return null;
+    let title=tidy(m[1]).replace(/^[A-Z0-9_.-]{2,30}\//i,'').replace(/\s+\([A-Z0-9 -]{1,20}\)\s*$/i,'').trim();
+    const kind=tidy(m[2]);
+    const lecturers=(m[3]||'').split(',').map(tidy).filter(Boolean);
+    const lines=description.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const mode=lines.find(x=>/^Leer:/i.test(x))?.replace(/^Leer:\s*/i,'')||'';
+    const device=/laptop\s*\/\s*pc/i.test(mode)?'laptop/pc':tidy(mode);
+    const software=lines.find(x=>/^\s*:\s*\S/.test(x))?.replace(/^\s*:\s*/,'')||lines.find(x=>/^ans\s*:|^software\b/i.test(x))||'';
+    return {title,kind,lecturers,format:normalizeMode(software),device,...parseRooms(location,true)};
+  }
+  const examPattern=/\b(examen\w*|exam(?:ination|s)?|tentamen\w*|vaardigheidstest\w*|toets\w*|evaluatie\w*|assessment\w*|herexamen\w*|test)\b/i;
+  function parseICal(text,zone) {
+    const warnings=new Set();
+    const raws=readEvents(text);
+    const newest=new Map();
+    for(const [i,event] of raws.entries()){
+      const uid=propertyText(event,'UID')||[propertyText(event,'DTSTART'),propertyText(event,'SUMMARY'),propertyText(event,'LOCATION')].join('|');
+      const key=uid+'|'+propertyText(event,'RECURRENCE-ID');
+      const seq=Number(propertyText(event,'SEQUENCE'))||0;
+      const stamp=propertyText(event,'LAST-MODIFIED')||propertyText(event,'DTSTAMP')||'';
+      const previous=newest.get(key);
+      if(!previous||seq>previous.seq||(seq===previous.seq&&stamp>=previous.stamp))newest.set(key,{event,key,seq,stamp,i});
+    }
+    const records=[];let invalid=0,cancelled=0;
+    for(const {event,key} of newest.values()){
+      if(propertyText(event,'STATUS').toUpperCase()==='CANCELLED'){cancelled++;continue;}
+      const start=dateProperty(prop(event,'DTSTART'),zone,warnings);
+      if(!start){invalid++;continue;}
+      let end=dateProperty(prop(event,'DTEND'),zone,warnings);
+      const dur=durationMs(propertyText(event,'DURATION'));
+      if(!end&&dur&&start.instant!=null)end=fromInstant(start.instant+dur,zone);
+      const summary=tidy(propertyText(event,'SUMMARY'))||'Onbenoemde afspraak';
+      const desc=propertyText(event,'DESCRIPTION');
+      const location=propertyText(event,'LOCATION');
+      const te=timeEditDetails(summary,desc,location);
+      const title=trimText(te?.title||summary,180);
+      let format=te?.format||(!te?trimText(desc,900):'');
+      if(start.allDay&&end?.date&&diffDays(end.date,start.date)>1)format=tidy([format,'t/m '+prettyDate(addDays(end.date,-1))].filter(Boolean).join(' · '));
+      const kind=te?.kind||'';
+      if(event.RRULE||event.RDATE)warnings.add('Terugkerende afspraken: alleen expliciete VEVENT-afspraken worden geïmporteerd; controleer eventuele herhalingen.');
+      const likely=examPattern.test([summary,kind,propertyText(event,'CATEGORIES')].join(' '));
+      records.push({
+        key, title,code:automaticCode(title),date:start.date,start:start.time,end:end?.time||'',
+        endDate:!start.allDay&&end?.date&&end.date!==start.date?end.date:'',allDay:start.allDay,
+        kind,device:te?.device||'',format,
+        rooms:te?.rooms||parseRooms(location,false).rooms,campuses:te?.campuses||[],
+        lecturers:te?.lecturers||[], likely
+      });
+    }
+    if(invalid)warnings.add(invalid+' afspraak/afspraken zonder geldige startdatum overgeslagen.');
+    if(cancelled)warnings.add(cancelled+' geannuleerde afspraak/afspraken overgeslagen.');
+    records.sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'nl-BE'));
+    if(!records.length)throw new Error('Geen afspraken met een geldige startdatum gevonden in dit iCal-bestand.');
+    return {records,warnings:[...warnings]};
+  }
+
+  function momentKey(m) { return [m.start,m.end,m.endDate,m.allDay,normal(m.detail)].join('|'); }
+  function uniqueMoments(moments) {
+    const seen=new Set(),out=[];
+    for(const moment of moments){const key=momentKey(moment);if(!seen.has(key)){seen.add(key);out.push(moment);}}
+    return sortMoments(out);
+  }
+  function groupImported(records) {
+    const groups=new Map();
+    for(const r of records){
+      const key=r.date+'|'+normal(r.title);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(r);
+    }
+    const result=[];
+    for (const [key,items] of groups) {
+      items.sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+      const first=items[0];
+      const kinds=distinct(items.map(r=>r.kind));
+      const devices=distinct(items.map(r=>r.device));
+      const singleKind=kinds.length===1 && items.every(r=>r.kind===kinds[0]);
+      const commonKind=singleKind?kinds[0]:'';
+      const kind=commonKind+(commonKind&&devices.length===1?' · '+devices[0]:'');
+      const mixed=kinds.length>1;
+      const moments=uniqueMoments(items.map(r=>{
+        let detail=r.format;
+        if(!singleKind&&r.kind){
+          if(mixed&&/^Software\b/i.test(detail))detail=detail[0].toLowerCase()+detail.slice(1);
+          detail=[r.kind,detail].filter(Boolean).join(' · ');
+        }
+        if(!commonKind&&!r.kind&&r.device)detail=[r.device,detail].filter(Boolean).join(' · ');
+        return {start:r.start,end:r.end,endDate:r.endDate,allDay:r.allDay,detail};
+      }));
+      const campuses=distinct(items.flatMap(r=>r.campuses));
+      const rooms=distinct(items.flatMap(r=>r.rooms.map(room=>campuses.length>1&&r.campuses.length===1?
+        room+' (Campus '+r.campuses[0]+')':room)));
+      const lecturers=distinct(items.flatMap(r=>r.lecturers)).sort((a,b)=>a.localeCompare(b,'nl-BE'));
+      const byType=distinct(items.map(r=>r.kind+'|'+r.format));
+      result.push(sanitizeExam({
+        id:id(),source:'ical',originKey:key,date:first.date,title:first.title,code:first.code,kind,moments,
+        rooms:rooms.join(', '),lecturers:lecturers.join(', '),campus:campuses.length===1?campuses[0]:'',
+        showSlot:moments.length>1&&byType.length===1,assignedRoom:'',assignedSlot:''
+      }));
+    }
+    return sortExams(result.filter(Boolean));
+  }
+  function combineCsv(a,b) { return distinct([...(a||'').split(/,\s*/),...(b||'').split(/,\s*/)].map(tidy)).join(', '); }
+  function mergeImports(old, fresh) {
+    let kind=old.kind===fresh.kind?old.kind:'';
+    const annotate=(moments,k)=>moments.map(m=>({...m,detail:k&&k!==kind?[k,m.detail].filter(Boolean).join(' · '):m.detail}));
+    let moments=uniqueMoments([...annotate(old.moments,old.kind),...annotate(fresh.moments,fresh.kind)]);
+    // Matching times/details are reservations of the same appointment, not extra copies.
+    return sanitizeExam({...fresh,id:old.id,kind,moments,rooms:combineCsv(old.rooms,fresh.rooms),
+      lecturers:combineCsv(old.lecturers,fresh.lecturers),showSlot:old.showSlot||fresh.showSlot,
+      campus:old.campus===fresh.campus?fresh.campus:fresh.campus||old.campus});
+  }
+
+  let pendingImport=null, fetching=false;
+  function setFeedStatus(message, error=false){$('feedStatus').textContent=message;$('feedStatus').classList.toggle('error',error);}
+  function normalizeURL(value) {
+    const v=String(value||'').trim().replace(/^webcals?:\/\//i,'https://');
+    if(!v)throw new Error('Plak eerst een iCal-abonnementslink.');
+    let url;
+    try{url=new URL(v);}catch(_){throw new Error('Ongeldige link. Gebruik een volledige https://- of webcal://-link.');}
+    if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw new Error('Gebruik een gewone HTTP(S)- of webcal-link zonder inloggegevens.');
+    return url.href;
+  }
+  function updateImportCount() {
+    const n=pendingImport?.selected.size||0,total=pendingImport?.records.length||0;
+    $('importSummary').textContent=total+' '+(total===1?'afspraak':'afspraken')+' gevonden · '+n+' geselecteerd';
+    $('applyImport').disabled=n===0;
+    $('applyImport').textContent=n?'Geselecteerde examens importeren ('+n+')':'Selecteer minstens één afspraak';
+  }
+  function renderImportList() {
+    if(!pendingImport)return;
+    const search=normal($('importSearch').value);
+    const filtered=pendingImport.records.filter(r=>!search||normal([r.title,r.code,r.kind,r.date,shortDate(r.date),r.format,r.rooms.join(' ')].join(' ')).includes(search));
+    $('importEventList').innerHTML=filtered.length?filtered.map(r=>{
+      const idx=pendingImport.indices.get(r.key), selected=pendingImport.selected.has(r.key);
+      const time=momentLabel(r,r.date);
+      return '<label class="import-item"><input type="checkbox" data-import-index="'+idx+'"'+(selected?' checked':'')+'><div>'+
+        '<strong>'+esc(r.title)+'</strong> <span class="editor-tag">'+esc(r.code)+'</span>'+
+        (r.likely?'<span class="editor-tag">Examen</span>':'')+'<p>'+esc(shortDate(r.date)+' · '+time)+
+        (r.kind?' · '+esc(r.kind):'')+(r.format?' · '+esc(r.format.slice(0,170)):'')+'</p>'+
+        (r.rooms.length?'<p>'+esc(r.rooms.join(', ').slice(0,220))+(r.rooms.join(', ').length>220?'…':'')+'</p>':'')+'</div></label>';
+    }).join(''):'<p class="empty-editor" style="padding:12px">Geen overeenkomende afspraken.</p>';
+    updateImportCount();
+  }
+  function beginImport(text,url='') {
+    const {records,warnings}=parseICal(text,state.timeZone);
+    const hasExams=records.some(r=>r.likely);
+    const selected=new Set(records.filter(r=>hasExams?r.likely:true).map(r=>r.key));
+    pendingImport={records,selected,indices:new Map(records.map((r,i)=>[r.key,i])),url,warnings};
+    $('importWarnings').hidden=!warnings.length;
+    $('importWarnings').textContent=warnings.join(' ');
+    $('importSearch').value='';
+    $('replaceImported').checked=true;
+    renderImportList();
+    $('importDialog').showModal();
+    setFeedStatus(records.length+' afspraken opgehaald. Selecteer de examens die je wilt importeren.');
+  }
+  $('importSearch').addEventListener('input',renderImportList);
+  $('importEventList').addEventListener('change',event=>{
+    const box=event.target.closest('[data-import-index]');
+    if(!box||!pendingImport)return;
+    const record=pendingImport.records[Number(box.dataset.importIndex)];
+    if(!record)return;
+    if(box.checked)pendingImport.selected.add(record.key);else pendingImport.selected.delete(record.key);
+    updateImportCount();
+  });
+  function chooseImport(test) {
+    if(!pendingImport)return;
+    pendingImport.selected=new Set(pendingImport.records.filter(test).map(r=>r.key));renderImportList();
+  }
+  $('selectExamEvents').addEventListener('click',()=>chooseImport(r=>r.likely));
+  $('selectAllEvents').addEventListener('click',()=>chooseImport(()=>true));
+  $('selectNoEvents').addEventListener('click',()=>chooseImport(()=>false));
+
+  $('applyImport').addEventListener('click',()=>{
+    if(!pendingImport||!pendingImport.selected.size)return;
+    const selected=pendingImport.records.filter(r=>pendingImport.selected.has(r.key));
+    const groups=groupImported(selected);
+    if(groups.length>1500){setFeedStatus('Selecteer een kortere periode of minder afspraken.',true);return;}
+    const replacing=$('replaceImported').checked;
+    const onlyExampleBefore=state.exams.length>0&&state.exams.every(e=>e.source==='example');
+    const before=state.exams;
+    let retained=replacing?before.filter(e=>e.source==='manual'):[...before];
+    let preserved=0,added=0;
+    for(const incoming of groups){
+      const key=groupKey(incoming);
+      const match=retained.findIndex(e=>groupKey(e)===key||e.originKey===key);
+      if(match>=0&&retained[match].source==='manual'){preserved++;continue;}
+      if(match>=0){
+        retained[match]=retained[match].source==='example'?incoming:mergeImports(retained[match],incoming);
+      }else retained.push(incoming);
+      added++;
+    }
+    if(retained.length>1500){setFeedStatus('Dit rooster bevat te veel examens. Selecteer minder afspraken.',true);return;}
+    state.exams=sortExams(retained);
+    const campuses=distinct(groups.map(e=>e.campus));
+    if(replacing||!state.campus||onlyExampleBefore){
+      if(campuses.length===1 && groups.every(e=>e.campus===campuses[0]))state.campus='Campus '+campuses[0];
+      else if(campuses.length||onlyExampleBefore)state.campus='';
+    }
+    // A replacement for the example can use dates from a different exam period.
+    // Leave an explicitly chosen start date untouched.
+    const originalKeys=new Set(exampleExams.map(groupKey));
+    if(onlyExampleBefore&&state.start===EXAMPLE.start&&groups.length&&
+        groups.some(e=>!originalKeys.has(groupKey(e)))) {
+      state.start=minDate(todayISO(),groups[0].date);
+      if(state.end<state.start)state.end=addDays(state.start,27);
+    }
+    if(pendingImport.url && state.rememberLink){
+      state.icalUrl=pendingImport.url;
+      $('icalUrl').value=state.icalUrl;
+      $('fetchCalendar').textContent='Vernieuwen';
+    }
+    pendingImport=null;
+    $('importDialog').close();
+    setFeedStatus(added+' '+(added===1?'examen':'examens')+' verwerkt uit '+selected.length+' '+(selected.length===1?'afspraak':'afspraken')+
+      (preserved?' · '+preserved+' handmatig aangepast en behouden':'')+'.');
+    renderAll();
+  });
+  $('importDialog').addEventListener('close',()=>{if(pendingImport)$('feedStatus').textContent='Import geannuleerd.';pendingImport=null;});
+
+  $('icalForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(fetching)return;
+    let url;
+    try{url=normalizeURL($('icalUrl').value);}catch(error){setFeedStatus(error.message,true);return;}
+    fetching=true;
+    const button=$('fetchCalendar');button.disabled=true;button.textContent='Ophalen…';
+    $('downloadFallback').hidden=true;setFeedStatus('iCal-abonnement ophalen…');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    try {
+      const response=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'follow',referrerPolicy:'no-referrer',headers:{Accept:'text/calendar, text/plain;q=0.9, */*;q=0.1'}});
+      if(!response.ok)throw new Error('De agenda antwoordt met HTTP '+response.status+'.');
+      const bytes=Number(response.headers.get('content-length'))||0;
+      if(bytes>MAX_ICS_BYTES)throw new Error('Dit iCal-bestand is te groot (maximaal 5 MB).');
+      const text=await response.text();
+      beginImport(text,url);
+    }catch(error){
+      const detail=error.name==='AbortError'?'De agenda reageert niet op tijd.':error instanceof TypeError?
+        'De browser kan deze link niet rechtstreeks lezen (netwerk of CORS-instellingen).':error.message;
+      setFeedStatus(detail+' Je kunt het .ics-bestand ook rechtstreeks importeren.',true);
+      $('openFeed').href=url;$('downloadFallback').hidden=false;
+    }finally{
+      clearTimeout(timeout);fetching=false;button.disabled=false;
+      button.textContent=state.icalUrl&&$('icalUrl').value.trim()===state.icalUrl?'Vernieuwen':'Ophalen';
+    }
+  });
+  document.querySelector('label[for=icalFile]').addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();$('icalFile').click();}
+  });
+  $('icalFile').addEventListener('change',async()=>{
+    const file=$('icalFile').files?.[0];
+    if(!file)return;
+    $('downloadFallback').hidden=true;
+    try{
+      if(file.size>MAX_ICS_BYTES)throw new Error('Dit iCal-bestand is te groot (maximaal 5 MB).');
+      beginImport(await file.text());
+    }catch(error){setFeedStatus('Import mislukt: '+error.message,true);}
+    finally{$('icalFile').value='';}
+  });
+
+  // De originele afdrukknoppen werken ook wanneer er extra kalenderpagina’s zijn.
+  function clearPrintMode(){delete document.body.dataset.printOnly;}
+  document.querySelectorAll('[data-print]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      if(button.dataset.print==='all')clearPrintMode();else document.body.dataset.printOnly=button.dataset.print;
+      window.print();
+    });
+  });
+  window.addEventListener('afterprint',clearPrintMode);
+  if(state.icalUrl)setFeedStatus('Abonnementslink onthouden. Klik op Vernieuwen om de nieuwste afspraken op te halen.');
+  renderAll();
+})();
+
 </script>
 </body>
 </html>
