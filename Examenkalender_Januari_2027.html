@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examenkalender · Januari 2027</title>
+<style>
+  :root {
+    --ink: #182d3b;
+    --muted: #4a5963;
+    --subtle: #697782;
+    --accent: #00685d;
+    --accent-dark: #00584f;
+    --accent-tint: #eaf5f2;
+    --line: #cbd3d7;
+    --pale: #f3f5f6;
+    --paper: #fff;
+    --screen: #eef1f3;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  body { margin: 0; background: var(--screen); }
+  h1,h2,h3,p { margin: 0; }
+  button,input { font: inherit; }
+  .toolbar {
+    position: sticky; z-index: 5; top: 0; display: flex; gap: 12px;
+    align-items: center; justify-content: space-between; flex-wrap: wrap;
+    padding: 13px max(17px, calc((100vw - 210mm) / 2));
+    border-bottom: 1px solid #d6dde0; background: #fff;
+    font-size: 14px;
+  }
+  .toolbar-title { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .toolbar-title small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .toolbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
+  .toolbar label { color: var(--muted); font-weight: 600; font-size: 12px; }
+  input[type=date] { border: 1px solid #c6cfd3; padding: 7px 9px; border-radius: 7px; background: #fff; color: var(--ink); }
+  button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border-radius: 7px; border: 1px solid #c6cfd3; padding: 8px 13px;
+    background: #fff; color: var(--ink); font-weight: 700; cursor: pointer;
+  }
+  button:hover { background: #f5f7f7; }
+  .print-btn { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+  .print-btn:hover { background: #004c45; }
+  .paper-frame { padding: 24px 16px 38px; overflow-x: auto; }
+  .sheet {
+    width: 210mm; min-height: 297mm; padding: 8mm;
+    margin: 0 auto; background: var(--paper);
+    box-shadow: 0 4px 30px rgba(23,47,61,.13);
+    display: flex; flex-direction: column;
+  }
+  .masthead {
+    display: flex; justify-content: space-between; align-items: stretch; gap: 6mm;
+    padding-bottom: 2.7mm; border-bottom: 0.45mm solid var(--accent);
+  }
+  .eyebrow {
+    font-size: 8.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1.05px;
+    color: var(--accent); margin-bottom: .75mm;
+  }
+  h1 { font-size: 27.5pt; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; color: var(--ink); }
+  .period { margin-top: .8mm; font-size: 11.2pt; line-height: 1.25; font-weight: 600; color: var(--ink); }
+  .student { margin-top: .9mm; color: var(--muted); font-size: 9pt; line-height: 1.2; }
+  .hero {
+    min-width: 53mm; max-width: 57mm; align-self: flex-end; display: flex; flex-direction: column;
+    padding: 1.4mm 2.5mm; border: 0.35mm solid var(--accent);
+    border-radius: 2mm; background: var(--accent-tint); color: var(--accent-dark);
+  }
+  .hero-kicker { font-size: 7.6pt; letter-spacing: .7px; font-weight: 700; text-transform: uppercase; }
+  .hero-number { display: flex; align-items: baseline; gap: 1.6mm; margin-top: .35mm; }
+  .hero-number strong { font-size: 23.5pt; line-height: 1; letter-spacing: -.75px; }
+  .hero-number span { font-size: 11.2pt; font-weight: 700; }
+  .hero-next { margin-top: .65mm; font-size: 9pt; font-weight: 700; line-height: 1.2; }
+  .hero-meta { display: none; }
+  .section { margin-top: 2.75mm; }
+  .section-heading {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    gap: .8mm 3mm; margin-bottom: 1.45mm;
+  }
+  h2 { color: var(--ink); font-size: 13.4pt; line-height: 1.05; letter-spacing: -.25px; }
+  .section-num { color: var(--accent); font-size: 9pt; font-weight: 700; display: inline-block; margin-right: 1.3mm; vertical-align: 1px; }
+  .section-caption { color: var(--muted); font-size: 8pt; line-height: 1.2; }
+  .cal-wrap { border: .25mm solid var(--line); border-radius: 1.5mm; overflow: hidden; }
+  .week-header, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .weekday {
+    padding: 1.2mm .4mm; text-align: center; font-size: 8.4pt; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .6px; color: var(--ink); background: #e9eef0;
+    border-bottom: .25mm solid var(--line);
+  }
+  .weekday + .weekday { border-left: .2mm solid var(--line); }
+  .weekday.weekend { background: #e4e9eb; color: var(--muted); }
+  .day {
+    height: 11.45mm; display: flex; flex-direction: column; justify-content: space-between;
+    min-width: 0; position: relative; padding: .85mm 1.65mm .85mm;
+    border-right: .2mm solid var(--line); border-bottom: .2mm solid var(--line);
+    background: white;
+  }
+  .day:nth-child(7n) { border-right: 0; }
+  .day:nth-last-child(-n+7) { border-bottom: 0; }
+  .day.weekend { background: #f6f7f8; }
+  .day-top { display: flex; justify-content: space-between; align-items: center; gap: .7mm; min-height: 3.35mm; }
+  .day-date { font-size: 8.6pt; font-weight: 600; color: var(--ink); line-height: 1; white-space: nowrap; }
+  .tick-box { display: inline-block; flex: 0 0 2.45mm; width: 2.45mm; height: 2.45mm; border: .25mm solid #9da8ae; border-radius: .3mm; background: #fff; }
+  .ref-tag { display: none; font-size: 6.6pt; letter-spacing: .35px; color: var(--accent); font-weight: 700; margin-left: auto; }
+  .day.reference-day { box-shadow: inset 0 0 0 .55mm var(--accent); }
+  .day.reference-day .ref-tag { display: inline-block; }
+  .day-count { display: flex; align-items: baseline; justify-content: space-between; gap: .7mm; color: var(--ink); line-height: 1; white-space: nowrap; }
+  .day-count b { font-size: 12.5pt; letter-spacing: -.2px; }
+  .day-count small { font-size: 8pt; font-weight: 400; color: var(--muted); }
+  .target { color: var(--muted); font-size: 7.9pt; font-weight: 700; }
+  .day.exam-day { background: var(--accent-tint); box-shadow: inset .7mm 0 0 var(--accent); }
+  .day.exam-day.reference-day { box-shadow: inset 0 0 0 .55mm var(--accent), inset .75mm 0 0 var(--accent); }
+  .exam-day .day-date { color: var(--accent-dark); font-weight: 700; }
+  .exam-day .tick-box { border-color: var(--accent); }
+  .exam-in-day {
+    display: flex; align-items: baseline; gap: .55mm; justify-content: space-between;
+    color: var(--accent-dark); white-space: nowrap; line-height: 1.05;
+  }
+  .exam-in-day b { font-size: 10.3pt; letter-spacing: -.15px; font-weight: 800; }
+  .exam-in-day span { font-size: 6.3pt; font-weight: 700; letter-spacing: .1px; }
+  .out-of-range, .out-of-range.weekend { background: #f3f5f6; }
+  .out-of-range .day-date { color: #a1aaaf; font-weight: 400; }
+  .calendar-legend {
+    font-size: 8.15pt; color: var(--muted); display: flex;
+    justify-content: space-between; align-items: center; gap: 3mm; padding: 1.2mm 0 0;
+  }
+  .legend-items { display: flex; align-items: center; gap: 3.2mm; white-space: nowrap; font-size: 7.8pt; }
+  .legend-item { display: inline-flex; align-items: center; gap: 1.05mm; }
+  .legend-exam { width: 2.9mm; height: 2.7mm; border: .25mm solid var(--accent); border-left: .75mm solid var(--accent); background: var(--accent-tint); }
+  .legend-tick { width: 2.45mm; height: 2.45mm; border: .25mm solid #9da8ae; border-radius: .3mm; }
+  .calendar-legend b { color: var(--ink); }
+  .exam-section { margin-top: 2.65mm; }
+  .exam-heading { margin-bottom: 1.45mm; }
+  .exam-list {
+    border-top: .34mm solid var(--accent); border-bottom: .25mm solid var(--line);
+  }
+  .exam-row {
+    display: grid; grid-template-columns: 24.5mm minmax(0, 1fr) minmax(0, 1.08fr);
+    column-gap: 2.8mm; padding: 1.7mm 0;
+    border-bottom: .22mm solid var(--line); align-items: start;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .exam-row:last-child { border-bottom: none; }
+  .exam-when {
+    align-self: stretch; display: flex; flex-direction: column; align-items: flex-start;
+    padding: .45mm 1.9mm 0 1.2mm; border-right: .24mm solid var(--line);
+  }
+  .exam-date { text-transform: uppercase; font-size: 8.8pt; font-weight: 700; color: var(--ink); line-height: 1.1; white-space: nowrap; }
+  .exam-count { display: flex; align-items: baseline; gap: 1.1mm; margin-top: 1.2mm; line-height: 1; color: var(--accent-dark); }
+  .exam-count strong { font-size: 18.7pt; letter-spacing: -.45px; font-weight: 800; }
+  .exam-count span { font-size: 8pt; font-weight: 700; }
+  .exam-count.past strong { font-size: 11pt; }
+  .course-code {
+    display: inline-block; font-size: 8.15pt; font-weight: 800; color: var(--accent-dark);
+    background: var(--accent-tint); border: .2mm solid #aac9c3; border-radius: .7mm;
+    padding: .45mm 1.5mm; margin-top: 1.1mm; line-height: 1;
+  }
+  .exam-main h3 { font-size: 11.1pt; font-weight: 800; line-height: 1.14; letter-spacing: -.2px; }
+  .exam-kind { color: var(--muted); font-size: 8.2pt; font-weight: 600; line-height: 1.2; margin-top: .6mm; }
+  .moments { margin-top: .75mm; display: flex; flex-direction: column; gap: .4mm; }
+  .moment { display: flex; flex-wrap: nowrap; gap: 1.65mm; align-items: baseline; line-height: 1.16; }
+  .moment strong { font-size: 9pt; font-weight: 800; white-space: nowrap; color: var(--ink); }
+  .moment span { font-size: 8pt; color: var(--muted); }
+  .exam-info p { font-size: 8.55pt; line-height: 1.22; color: var(--ink); }
+  .info-key { font-size: 7.7pt; color: var(--accent-dark); text-transform: uppercase; font-weight: 800; letter-spacing: .15px; margin-right: .7mm; }
+  .roomcode { white-space: nowrap; }
+  .lecturers { margin-top: .55mm; }
+  .write-fields { display: flex; gap: 3mm; margin-top: .8mm; font-size: 7.65pt; font-weight: 600; color: var(--muted); }
+  .write-field { display: flex; align-items: baseline; gap: 1mm; flex: 1 1 0; white-space: nowrap; }
+  .write-field i { border-bottom: .24mm solid #aab5bb; min-width: 10mm; flex: 1; height: 2.65mm; }
+  .slot-field { flex: 1 1 0; }
+  .foot {
+    padding-top: 1.5mm; margin-top: auto; color: var(--muted); font-size: 8.2pt; line-height: 1.3;
+  }
+  .foot-note { padding: 1.35mm 2mm; background: #f2f5f6; border-left: .6mm solid var(--accent); }
+  .foot-note b { color: var(--ink); }
+  .foot-meta { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; margin-top: 1.3mm; font-size: 7.4pt; color: var(--subtle); }
+  @media screen and (max-width: 840px) {
+    .toolbar { padding-inline: 14px; }
+    .paper-frame { padding: 12px 8px 24px; }
+    .sheet { margin-left: 0; }
+  }
+  @page { size: A4 portrait; margin: 8mm; }
+  @media print {
+    html, body { background: #fff; margin: 0; padding: 0; width: auto; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .toolbar { display: none !important; }
+    .paper-frame { padding: 0; margin: 0; overflow: visible; }
+    .sheet { width: 100%; min-height: 279.4mm; margin: 0; padding: 0; box-shadow: none; }
+    .masthead, .cal-wrap, .exam-row, .foot { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="toolbar" aria-label="Afdrukinstellingen">
+  <div class="toolbar-title">Afdrukvoorbeeld <small>1 A4 · staand · 100% · zonder kop- en voetteksten</small></div>
+  <div class="toolbar-controls">
+    <label for="referenceDate">Peildatum</label>
+    <input id="referenceDate" type="date" min="2026-12-15" max="2027-01-27" value="2026-12-15" aria-label="Peildatum voor de resterende dagen">
+    <button type="button" id="todayButton">Vandaag</button>
+    <button type="button" id="printButton" class="print-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="15" width="12" height="6"/><path d="M17 12h1"/></svg> Afdrukken</button>
+  </div>
+</header>
+<div class="paper-frame">
+<main class="sheet" aria-label="Examenkalender januari 2027">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">HOGENT &nbsp; / &nbsp; Academiejaar 2026–2027</div>
+      <h1>Examenkalender</h1>
+      <p class="period">15 december 2026 – 27 januari 2027</p>
+      <p class="student">Matthew van Vught &nbsp;·&nbsp; Toegepaste Informatica &nbsp;·&nbsp; 5 examendagen</p>
+    </div>
+    <aside class="hero" aria-label="Aftellen tot het volgende examen">
+      <span class="hero-kicker">Tot je volgende examen</span>
+      <div class="hero-number"><strong id="nextDays">21</strong><span id="nextUnit">dagen</span></div>
+      <p class="hero-next" id="nextExam">CCSA · dinsdag 5 januari</p>
+      <p class="hero-meta"><b>5 examendagen</b> · 8 momenten vermeld</p>
+    </aside>
+  </header>
+
+  <section class="section calendar-section" aria-labelledby="calendarTitle">
+    <div class="section-heading">
+      <h2 id="calendarTitle"><span class="section-num">01</span>Aftelkalender</h2>
+      <span class="section-caption">December 2026–27 januari 2027 &nbsp;·&nbsp; Elke dag afvinken</span>
+    </div>
+    <div class="cal-wrap">
+      <div class="week-header" aria-hidden="true">
+        <div class="weekday">Maandag</div><div class="weekday">Dinsdag</div><div class="weekday">Woensdag</div><div class="weekday">Donderdag</div><div class="weekday">Vrijdag</div><div class="weekday weekend">Zaterdag</div><div class="weekday weekend">Zondag</div>
+      </div>
+      <div class="calendar-grid">
+        <div class="day out-of-range" aria-hidden="true"><div class="day-top"><span class="day-date">14/12</span></div></div>
+        <div class="day reference-day" data-date="2026-12-15" aria-label="Dinsdag 15 december: 21 dagen tot CCSA"><div class="day-top"><span class="day-date">15/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>21</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-16" aria-label="Woensdag 16 december: 20 dagen tot CCSA"><div class="day-top"><span class="day-date">16/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>20</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-17" aria-label="Donderdag 17 december: 19 dagen tot CCSA"><div class="day-top"><span class="day-date">17/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>19</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-18" aria-label="Vrijdag 18 december: 18 dagen tot CCSA"><div class="day-top"><span class="day-date">18/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>18</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2026-12-19" aria-label="Zaterdag 19 december: 17 dagen tot CCSA"><div class="day-top"><span class="day-date">19/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>17</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2026-12-20" aria-label="Zondag 20 december: 16 dagen tot CCSA"><div class="day-top"><span class="day-date">20/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>16</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-21" aria-label="Maandag 21 december: 15 dagen tot CCSA"><div class="day-top"><span class="day-date">21/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>15</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-22" aria-label="Dinsdag 22 december: 14 dagen tot CCSA"><div class="day-top"><span class="day-date">22/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>14</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-23" aria-label="Woensdag 23 december: 13 dagen tot CCSA"><div class="day-top"><span class="day-date">23/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>13</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-24" aria-label="Donderdag 24 december: 12 dagen tot CCSA"><div class="day-top"><span class="day-date">24/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>12</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-25" aria-label="Vrijdag 25 december: 11 dagen tot CCSA"><div class="day-top"><span class="day-date">25/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>11</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2026-12-26" aria-label="Zaterdag 26 december: 10 dagen tot CCSA"><div class="day-top"><span class="day-date">26/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>10</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2026-12-27" aria-label="Zondag 27 december: 9 dagen tot CCSA"><div class="day-top"><span class="day-date">27/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>9</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-28" aria-label="Maandag 28 december: 8 dagen tot CCSA"><div class="day-top"><span class="day-date">28/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>8</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-29" aria-label="Dinsdag 29 december: 7 dagen tot CCSA"><div class="day-top"><span class="day-date">29/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>7</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-30" aria-label="Woensdag 30 december: 6 dagen tot CCSA"><div class="day-top"><span class="day-date">30/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>6</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2026-12-31" aria-label="Donderdag 31 december: 5 dagen tot CCSA"><div class="day-top"><span class="day-date">31/12</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>5</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2027-01-01" aria-label="Vrijdag 1 januari: 4 dagen tot CCSA"><div class="day-top"><span class="day-date">01/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>4</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2027-01-02" aria-label="Zaterdag 2 januari: 3 dagen tot CCSA"><div class="day-top"><span class="day-date">02/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>3</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day weekend" data-date="2027-01-03" aria-label="Zondag 3 januari: 2 dagen tot CCSA"><div class="day-top"><span class="day-date">03/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>2</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day" data-date="2027-01-04" aria-label="Maandag 4 januari: 1 dag tot CCSA"><div class="day-top"><span class="day-date">04/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>1</b><small> d</small></span><span class="target">CCSA</span></div></div>
+        <div class="day exam-day" data-date="2027-01-05" aria-label="Dinsdag 5 januari: examendag CCSA"><div class="day-top"><span class="day-date">05/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="exam-in-day"><b>CCSA</b><span>EXAMEN</span></div></div>
+        <div class="day" data-date="2027-01-06" aria-label="Woensdag 6 januari: 6 dagen tot RD&amp;D"><div class="day-top"><span class="day-date">06/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>6</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day" data-date="2027-01-07" aria-label="Donderdag 7 januari: 5 dagen tot RD&amp;D"><div class="day-top"><span class="day-date">07/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>5</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day" data-date="2027-01-08" aria-label="Vrijdag 8 januari: 4 dagen tot RD&amp;D"><div class="day-top"><span class="day-date">08/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>4</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day weekend" data-date="2027-01-09" aria-label="Zaterdag 9 januari: 3 dagen tot RD&amp;D"><div class="day-top"><span class="day-date">09/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>3</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day weekend" data-date="2027-01-10" aria-label="Zondag 10 januari: 2 dagen tot RD&amp;D"><div class="day-top"><span class="day-date">10/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>2</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day" data-date="2027-01-11" aria-label="Maandag 11 januari: 1 dag tot RD&amp;D"><div class="day-top"><span class="day-date">11/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>1</b><small> d</small></span><span class="target">RD&amp;D</span></div></div>
+        <div class="day exam-day" data-date="2027-01-12" aria-label="Dinsdag 12 januari: examendag RD&amp;D"><div class="day-top"><span class="day-date">12/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="exam-in-day"><b>RD&amp;D</b><span>EXAMEN</span></div></div>
+        <div class="day" data-date="2027-01-13" aria-label="Woensdag 13 januari: 2 dagen tot RA"><div class="day-top"><span class="day-date">13/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>2</b><small> d</small></span><span class="target">RA</span></div></div>
+        <div class="day" data-date="2027-01-14" aria-label="Donderdag 14 januari: 1 dag tot RA"><div class="day-top"><span class="day-date">14/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>1</b><small> d</small></span><span class="target">RA</span></div></div>
+        <div class="day exam-day" data-date="2027-01-15" aria-label="Vrijdag 15 januari: examendag RA"><div class="day-top"><span class="day-date">15/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="exam-in-day"><b>RA</b><span>EXAMEN</span></div></div>
+        <div class="day weekend" data-date="2027-01-16" aria-label="Zaterdag 16 januari: 3 dagen tot Linux"><div class="day-top"><span class="day-date">16/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>3</b><small> d</small></span><span class="target">Linux</span></div></div>
+        <div class="day weekend" data-date="2027-01-17" aria-label="Zondag 17 januari: 2 dagen tot Linux"><div class="day-top"><span class="day-date">17/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>2</b><small> d</small></span><span class="target">Linux</span></div></div>
+        <div class="day" data-date="2027-01-18" aria-label="Maandag 18 januari: 1 dag tot Linux"><div class="day-top"><span class="day-date">18/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>1</b><small> d</small></span><span class="target">Linux</span></div></div>
+        <div class="day exam-day" data-date="2027-01-19" aria-label="Dinsdag 19 januari: examendag Linux"><div class="day-top"><span class="day-date">19/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="exam-in-day"><b>Linux</b><span>EXAMEN</span></div></div>
+        <div class="day" data-date="2027-01-20" aria-label="Woensdag 20 januari: 7 dagen tot CN II"><div class="day-top"><span class="day-date">20/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>7</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day" data-date="2027-01-21" aria-label="Donderdag 21 januari: 6 dagen tot CN II"><div class="day-top"><span class="day-date">21/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>6</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day" data-date="2027-01-22" aria-label="Vrijdag 22 januari: 5 dagen tot CN II"><div class="day-top"><span class="day-date">22/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>5</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day weekend" data-date="2027-01-23" aria-label="Zaterdag 23 januari: 4 dagen tot CN II"><div class="day-top"><span class="day-date">23/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>4</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day weekend" data-date="2027-01-24" aria-label="Zondag 24 januari: 3 dagen tot CN II"><div class="day-top"><span class="day-date">24/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>3</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day" data-date="2027-01-25" aria-label="Maandag 25 januari: 2 dagen tot CN II"><div class="day-top"><span class="day-date">25/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>2</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day" data-date="2027-01-26" aria-label="Dinsdag 26 januari: 1 dag tot CN II"><div class="day-top"><span class="day-date">26/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="day-count"><span><b>1</b><small> d</small></span><span class="target">CN II</span></div></div>
+        <div class="day exam-day" data-date="2027-01-27" aria-label="Woensdag 27 januari: examendag CN II"><div class="day-top"><span class="day-date">27/01</span><span class="ref-tag" aria-hidden="true">NU</span><span class="tick-box" aria-hidden="true"></span></div><div class="exam-in-day"><b>CN II</b><span>EXAMEN</span></div></div>
+        <div class="day out-of-range" aria-hidden="true"><div class="day-top"><span class="day-date">28/01</span></div></div>
+        <div class="day out-of-range" aria-hidden="true"><div class="day-top"><span class="day-date">29/01</span></div></div>
+        <div class="day weekend out-of-range" aria-hidden="true"><div class="day-top"><span class="day-date">30/01</span></div></div>
+        <div class="day weekend out-of-range" aria-hidden="true"><div class="day-top"><span class="day-date">31/01</span></div></div>
+      </div>
+    </div>
+    <div class="calendar-legend">
+      <span><b>21 d · CCSA</b> = op die datum nog 21 kalenderdagen tot CCSA.</span>
+      <div class="legend-items">
+        <span class="legend-item"><span class="legend-exam"></span> Examen = 0 d</span>
+        <span class="legend-item"><span class="legend-tick"></span> Dag afvinken</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section exam-section" aria-labelledby="examTitle">
+    <div class="section-heading exam-heading">
+      <h2 id="examTitle"><span class="section-num">02</span>Examenoverzicht</h2>
+      <span class="section-caption">Resterende dagen vanaf <b id="asOfShort">15/12/2026</b> · Campus Schoonmeersen</span>
+    </div>
+    <div class="exam-list">
+      <article class="exam-row" data-exam-date="2027-01-05" data-code="CCSA">
+  <div class="exam-when">
+    <div class="exam-date">di 05 jan</div>
+    <div class="exam-count"><strong data-count>21</strong><span data-count-unit>dagen</span></div>
+    <div class="course-code">CCSA</div>
+  </div>
+  <div class="exam-main">
+    <h3>Classic Computer Science Algorithms</h3>
+    <p class="exam-kind">Digitaal examen · 2 tijdsloten vermeld</p>
+    <div class="moments"><div class="moment"><strong>12:30–14:30</strong><span>ANS (Schoolyear)</span></div><div class="moment"><strong>15:00–17:00</strong><span>ANS (Schoolyear)</span></div></div>
+  </div>
+  <div class="exam-info">
+    <p class="room-list"><span class="info-key">Locaties</span> <span class="roomcode">GSCHB.4.027</span>, <span class="roomcode">GSCHB.4.032</span>, <span class="roomcode">GSCHP.0.061</span>, <span class="roomcode">GSCHP.0.115</span>, <span class="roomcode">GSCHP.1.052</span> (CAD), <span class="roomcode">GSCHP.1.054</span> (UGent), <span class="roomcode">GSCHP.1.217</span>, <span class="roomcode">GSCHP.1.218</span>, <span class="roomcode">GSCHP.1.255</span></p>
+    <p class="lecturers"><span class="info-key">Lectoren</span> Koen Mertens, Lieven Smits, Pieter Van Der Helst, Thomas Parmentier</p>
+    <div class="write-fields"><span class="write-field">Mijn lokaal <i></i></span><span class="write-field slot-field">Mijn tijdslot <i></i></span></div>
+  </div>
+</article>
+      <article class="exam-row" data-exam-date="2027-01-12" data-code="RD&amp;D">
+  <div class="exam-when">
+    <div class="exam-date">di 12 jan</div>
+    <div class="exam-count"><strong data-count>28</strong><span data-count-unit>dagen</span></div>
+    <div class="course-code">RD&amp;D</div>
+  </div>
+  <div class="exam-main">
+    <h3>Relational Databases &amp; Datawarehousing</h3>
+    <p class="exam-kind">Digitaal examen</p>
+    <div class="moments"><div class="moment"><strong>12:30–14:30</strong><span>ANS (Schoolyear)</span></div><div class="moment"><strong>15:30–17:30</strong><span>Software (niet ANS)</span></div></div>
+  </div>
+  <div class="exam-info">
+    <p class="room-list"><span class="info-key">Locaties</span> GSCHP Resto P (rijen A–O), <span class="roomcode">GSCHP.0.115</span>, <span class="roomcode">GSCHP.1.055</span>, GSCHS Sporthal zaal 1 (rijen A–D)</p>
+    <p class="lecturers"><span class="info-key">Lectoren</span> Johan Decorte, Leendert Blondeel, Sabine De Vreese, Veerle Depestele</p>
+    <div class="write-fields"><span class="write-field">Mijn lokaal <i></i></span></div>
+  </div>
+</article>
+      <article class="exam-row" data-exam-date="2027-01-15" data-code="RA">
+  <div class="exam-when">
+    <div class="exam-date">vr 15 jan</div>
+    <div class="exam-count"><strong data-count>31</strong><span data-count-unit>dagen</span></div>
+    <div class="course-code">RA</div>
+  </div>
+  <div class="exam-main">
+    <h3>Requirements Analysis</h3>
+    <p class="exam-kind">Digitaal examen</p>
+    <div class="moments"><div class="moment"><strong>12:30–14:30</strong><span>ANS (Schoolyear)</span></div></div>
+  </div>
+  <div class="exam-info">
+    <p class="room-list"><span class="info-key">Locaties</span> <span class="roomcode">GSCHB.1.007</span>, <span class="roomcode">GSCHB.1.011</span>, <span class="roomcode">GSCHB.1.014</span>, <span class="roomcode">GSCHB.3.009</span>, <span class="roomcode">GSCHB.3.029</span> (hybride), <span class="roomcode">GSCHB.3.032</span>, <span class="roomcode">GSCHB.3.036</span>, <span class="roomcode">GSCHB.3.037</span>, <span class="roomcode">GSCHB.4.027</span>, <span class="roomcode">GSCHB.4.032</span></p>
+    <p class="lecturers"><span class="info-key">Lectoren</span> Chloé De Leenheer, Peter Beke, Sebastiaan Labijn, Tom Antjon</p>
+    <div class="write-fields"><span class="write-field">Mijn lokaal <i></i></span></div>
+  </div>
+</article>
+      <article class="exam-row" data-exam-date="2027-01-19" data-code="Linux">
+  <div class="exam-when">
+    <div class="exam-date">di 19 jan</div>
+    <div class="exam-count"><strong data-count>35</strong><span data-count-unit>dagen</span></div>
+    <div class="course-code">Linux</div>
+  </div>
+  <div class="exam-main">
+    <h3>Linux</h3>
+    <p class="exam-kind">Vaardigheidstest + digitaal examen</p>
+    <div class="moments"><div class="moment"><strong>12:30–14:00</strong><span>Vaardigheidstest · software (niet ANS)</span></div><div class="moment"><strong>14:30–15:30</strong><span>Digitaal examen · ANS</span></div></div>
+  </div>
+  <div class="exam-info">
+    <p class="room-list"><span class="info-key">Locaties</span> <span class="roomcode">GSCHB.1.014</span>, <span class="roomcode">GSCHB.3.029</span> (hybride), <span class="roomcode">GSCHB.4.029</span></p>
+    <p class="lecturers"><span class="info-key">Lectoren</span> Andy Van Maele</p>
+    <div class="write-fields"><span class="write-field">Mijn lokaal <i></i></span></div>
+  </div>
+</article>
+      <article class="exam-row" data-exam-date="2027-01-27" data-code="CN II">
+  <div class="exam-when">
+    <div class="exam-date">wo 27 jan</div>
+    <div class="exam-count"><strong data-count>43</strong><span data-count-unit>dagen</span></div>
+    <div class="course-code">CN II</div>
+  </div>
+  <div class="exam-main">
+    <h3>Computer Networks II</h3>
+    <p class="exam-kind">Digitaal examen</p>
+    <div class="moments"><div class="moment"><strong>12:30–15:30</strong><span>ANS (Schoolyear)</span></div></div>
+  </div>
+  <div class="exam-info">
+    <p class="room-list"><span class="info-key">Locaties</span> <span class="roomcode">GSCHB.1.014</span>, <span class="roomcode">GSCHB.3.026</span>, <span class="roomcode">GSCHB.3.036</span></p>
+    <p class="lecturers"><span class="info-key">Lectoren</span> Karine Van Driessche, Martijn Saelens</p>
+    <div class="write-fields"><span class="write-field">Mijn lokaal <i></i></span></div>
+  </div>
+</article>
+    </div>
+  </section>
+  <footer class="foot">
+    <p class="foot-note"><b>Belangrijk:</b> alle momenten zijn digitaal (laptop/pc). TimeEdit vermeldt meerdere tijdsloten bij CCSA en meerdere locaties; controleer je toegewezen tijdslot en lokaal in je rooster.</p>
+    <div class="foot-meta"><span>Bron: aangeleverd HOGENT TimeEdit-rooster (4–30 januari 2027).</span><span>Peildatum: <b id="asOfFooter">15 december 2026</b> · A4</span></div>
+  </footer>
+</main>
+</div>
+<script>
+  (() => {
+    const control = document.getElementById('referenceDate');
+    const rows = Array.from(document.querySelectorAll('[data-exam-date]'));
+    const days = Array.from(document.querySelectorAll('[data-date]'));
+    const dt = s => {
+      const [year, month, day] = s.split('-').map(Number);
+      return Date.UTC(year, month - 1, day);
+    };
+    const dayDifference = (later, earlier) => Math.round((dt(later) - dt(earlier)) / 86400000);
+    const longDate = s => new Intl.DateTimeFormat('nl-BE', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(dt(s)));
+    const weekdayDate = s => new Intl.DateTimeFormat('nl-BE', {weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(dt(s)));
+    const shortDate = s => s.split('-').reverse().join('/');
+    const todayISO = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      const pick = type => parts.find(p => p.type === type).value;
+      return pick('year') + '-' + pick('month') + '-' + pick('day');
+    };
+    function refresh(iso) {
+      if (!iso || iso < control.min || iso > control.max) return;
+      rows.forEach(row => {
+        const delta = dayDifference(row.dataset.examDate, iso);
+        const count = row.querySelector('[data-count]');
+        const unit = row.querySelector('[data-count-unit]');
+        count.textContent = delta < 0 ? 'Voorbij' : String(delta);
+        unit.textContent = delta < 0 ? '' : delta === 1 ? 'dag' : 'dagen';
+        count.parentElement.classList.toggle('past', delta < 0);
+      });
+      days.forEach(cell => cell.classList.toggle('reference-day', cell.dataset.date === iso));
+      document.getElementById('asOfShort').textContent = shortDate(iso);
+      document.getElementById('asOfFooter').textContent = longDate(iso);
+      const next = rows.find(row => row.dataset.examDate >= iso);
+      const delta = next ? dayDifference(next.dataset.examDate, iso) : 0;
+      document.getElementById('nextDays').textContent = next ? String(delta) : '✓';
+      document.getElementById('nextUnit').textContent = next ? (delta === 1 ? 'dag' : 'dagen') : '';
+      document.getElementById('nextExam').textContent = next ? next.dataset.code + ' · ' + weekdayDate(next.dataset.examDate) : 'Alle examens voorbij';
+    }
+    function pickToday() {
+      const now = todayISO();
+      control.value = now < control.min ? control.min : now > control.max ? control.max : now;
+      refresh(control.value);
+    }
+    control.addEventListener('change', () => refresh(control.value));
+    document.getElementById('todayButton').addEventListener('click', pickToday);
+    document.getElementById('printButton').addEventListener('click', () => window.print());
+    // If opened during the exam-calendar period, default to the actual Belgian date.
+    // The HTML itself also contains a complete static snapshot for browsers without JavaScript.
+    const now = todayISO();
+    if (now >= control.min && now <= control.max) control.value = now;
+    refresh(control.value);
+  })();
+</script>
+</body>
+</html>
